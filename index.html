@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbalia</title>
+<meta name="claude:search" content="Orbalia est un jeu de géographie mondiale en français avec six modes : drapeaux, capitales, pays sur le globe, océans, mers et fleuves. On répond à des quiz à choix multiples sur un globe 3D animé, on gagne de l'XP, des niveaux et des séries quotidiennes, et la répétition espacée fait revenir les notions mal connues. Style quiz éducatif gamifié, proche d'un jeu de cartes mémoire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf5e8,#071f24);--card:light-dark(#ffffff,#0e3239);--ink:light-dark(#13292d,#eaf6f3);--mute:light-dark(#5b6f72,#9db9b8);--sea:#0d7a83;--sea2:light-dark(#0a5f67,#0b4f57);--sand:#f2d49b;--coral:#ff6447;--gold:#ffc23d;--ok:#1fae6b;--bad:#e5484d;--line:light-dark(#e6dcc6,#1d4a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{background:var(--sea);color:#fff;padding:14px 16px 0;position:relative;overflow:hidden}
+#top::after{content:"";position:absolute;inset:auto 0 0;height:38px;background:var(--bg);border-radius:50% 50% 0 0/100% 100% 0 0}
+.bar{max-width:760px;margin:auto;display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.logo{font-size:26px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.logo i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fe0d8,#0d7a83 55%,#06414a);box-shadow:inset -4px -3px 0 rgba(0,0,0,.25),0 0 0 2px var(--sand);display:block}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);border-radius:99px;padding:6px 12px;font-weight:800;font-size:15px}
+.chip svg{width:18px;height:18px}
+#hero{max-width:760px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;position:relative;z-index:1;padding-top:6px}
+#hero h1{font-size:clamp(32px,6vw,48px);font-weight:700}
+#hero p{margin:10px 0 14px;opacity:.92;max-width:34ch}
+.lvl{background:rgba(0,0,0,.2);border-radius:16px;padding:12px 14px;margin-bottom:46px}
+.lvl b{font-family:Fredoka;font-size:19px;font-weight:600}
+.xpbar{height:12px;border-radius:99px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden}
+.xpbar span{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .6s}
+.lvl small{display:flex;justify-content:space-between;margin-top:6px;opacity:.9;font-size:13px}
+#hglobe{width:100%;aspect-ratio:1;display:block;margin-bottom:10px}
+@media(max-width:560px){#hero{grid-template-columns:1fr}#hglobe{position:absolute;right:-90px;top:-10px;width:230px;opacity:.55;z-index:-1}#hero p{max-width:24ch}}
+</style>
+<header id="top">
+  <div class="bar">
+    <div class="logo f"><i></i>Orbalia</div>
+    <div class="chips">
+      <span class="chip" title="Série de jours"><svg viewBox="0 0 24 24" fill="#ffc23d"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="streak">0</span></span>
+      <span class="chip" title="Expérience"><svg viewBox="0 0 24 24" fill="#ffc23d"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><span id="xpTot">0</span></span>
+    </div>
+  </div>
+  <div id="hero">
+    <div>
+      <h1>Le monde, une partie à la fois.</h1>
+      <p>Six modes, des parties de dix questions, et un carnet de bord qui fait revenir ce que tu oublies au bon moment.</p>
+      <div class="lvl"><b id="lvlName">Mousse</b> · niveau <span id="lvlNum">1</span>
+        <div class="xpbar"><span id="xpFill" style="width:0"></span></div>
+        <small><span id="xpTxt">0 / 100 XP</span><span id="goalTxt">Objectif du jour 0/60</span></small>
+      </div>
+    </div>
+    <svg id="hglobe" viewBox="0 0 300 300" aria-hidden="true"></svg>
+  </div>
+</header>
+
+<style>
+main{max-width:760px;margin:auto;padding:0 16px 40px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:8px 0 12px;gap:10px;flex-wrap:wrap}
+.sec h2{font-size:24px;font-weight:600}
+#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr) 46px;gap:12px;align-items:center;text-align:left;transition:transform .15s,border-color .15s;box-shadow:0 4px 0 var(--line)}
+.mode:hover{transform:translateY(-2px);border-color:var(--c)}
+.mode:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.ico{width:52px;height:52px;border-radius:16px;background:var(--c);display:grid;place-items:center;color:#fff}
+.ico svg{width:30px;height:30px}
+.mode h3{font-size:19px;font-weight:600}
+.mode p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.ring{width:46px;height:46px}
+.ring text{font:800 12px Nunito;fill:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 8px}
+.opt{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}
+.opt[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.lab{font-weight:800;font-size:14px;color:var(--mute);margin-top:18px}
+.tip{margin-top:24px;background:var(--card);border-radius:18px;padding:16px;border-left:6px solid var(--coral);font-size:15px}
+.tip b{font-family:Fredoka;font-weight:600}
+#load{color:var(--mute);font-weight:700;padding:10px 0}
+</style>
+<main id="home">
+  <div id="load">Chargement de la carte du monde…</div>
+  <div class="sec"><h2>Choisis ton exploration</h2><span style="color:var(--mute);font-size:14px">L'anneau = part maîtrisée</span></div>
+  <div id="modes"></div>
+  <div class="lab">Continents (drapeaux, capitales, pays, fleuves)</div>
+  <div class="opts" id="conts" style="margin-top:8px"></div>
+  <div class="lab">Difficulté</div>
+  <div class="opts" id="diffs" style="margin-top:8px"></div>
+  <div class="tip"><b>Comment Orbalia te fait progresser.</b> Chaque notion vit dans une boîte de 0 à 5. Une bonne réponse la fait monter et l'espace dans le temps (1, 2, 4, 8, 16 jours). Une erreur la renvoie en boîte 0 et elle revient 3 questions plus tard dans la même partie. Les nouveautés arrivent par 3 ou 4 à la fois pour ne pas saturer. Une notion est maîtrisée à partir de la boîte 3.</div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(4,20,24,.55);display:grid;place-items:end center;z-index:20;padding:0}
+.sheet>div{background:var(--bg);width:min(100%,560px);border-radius:24px 24px 0 0;padding:20px 18px 26px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:28px;font-weight:600;display:flex;align-items:center;gap:12px}
+.sheet p{color:var(--mute);margin:8px 0 16px}
+.act{display:grid;gap:10px}
+.big{display:flex;align-items:center;gap:14px;border-radius:18px;padding:14px 16px;text-align:left;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);min-height:64px}
+.big:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.big b{font-family:Fredoka;font-weight:600;font-size:18px;display:block}
+.big small{color:var(--mute)}
+.big.pri{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 4px 0 #c4442c}
+.big.pri small{color:#fff;opacity:.9}
+.big svg{width:28px;height:28px;flex:none}
+.x{position:absolute;right:14px;top:12px;width:44px;height:44px;border-radius:50%;font-size:22px}
+</style>
+<div class="sheet hide" id="pick"><div style="position:relative">
+  <button class="x" id="pickX" aria-label="Fermer">✕</button>
+  <h2 id="pickT"></h2><p id="pickP"></p>
+  <div class="act">
+    <button class="big pri" data-k="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Partie</b><small>10 questions, révisions + nouveautés</small></span></button>
+    <button class="big" data-k="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v13"/></svg><span><b>Cartes mémoire</b><small>Retourne, réponds honnêtement, avance</small></span></button>
+    <button class="big" data-k="chrono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span><b>Défi chrono</b><small>60 secondes, une erreur coûte 3 s</small></span></button>
+  </div>
+</div></div>
+
+<style>
+#game{max-width:760px;margin:auto;padding:12px 16px 30px}
+.gtop{display:flex;align-items:center;gap:10px}
+.gtop .x{position:static;flex:none;background:var(--card)}
+.prog{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog span{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}
+.combo{font-family:Fredoka;font-weight:700;color:var(--coral);min-width:56px;text-align:right}
+.stage{margin-top:14px;background:var(--sea2);border-radius:24px;position:relative;overflow:hidden;display:grid;place-items:center;min-height:200px}
+#gglobe{width:min(100%,380px);aspect-ratio:1;display:block}
+.flagbig{width:min(78%,300px);aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:28px 0;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#fff}
+.word{font-family:Fredoka;font-weight:600;color:#fff;font-size:clamp(28px,7vw,42px);text-align:center;padding:34px 18px;display:grid;gap:10px;justify-items:center}
+.word img{width:88px;border-radius:6px}
+.word small{font:700 15px Nunito;opacity:.8}
+.q{font-family:Fredoka;font-weight:600;font-size:22px;margin:16px 2px 12px}
+#ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.c{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 12px;font-weight:800;font-size:17px;min-height:62px;box-shadow:0 4px 0 var(--line);text-align:center;overflow-wrap:anywhere;transition:background .15s}
+.c:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.c.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 4px 0 #13804e}
+.c.bad{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:0 4px 0 #a5282c;animation:shake .35s}
+.c.dim{opacity:.45}
+.c img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.c.fl{padding:8px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#fb{margin-top:14px;border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;animation:up .2s}
+#fb.ok{background:color-mix(in srgb,var(--ok) 18%,var(--bg));border:2px solid var(--ok)}
+#fb.bad{background:color-mix(in srgb,var(--bad) 14%,var(--bg));border:2px solid var(--bad)}
+#fb h3{font-size:20px;font-weight:600}
+#fb p{margin:4px 0 0;font-size:15px}
+#next{background:var(--coral);color:#fff;border-radius:14px;padding:12px 18px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #c4442c}
+.pop{position:absolute;top:14px;right:16px;font-family:Fredoka;font-weight:700;color:var(--gold);font-size:24px;animation:pop .9s forwards;pointer-events:none}
+@keyframes pop{from{transform:translateY(10px);opacity:0}30%{opacity:1}to{transform:translateY(-30px);opacity:0}}
+.timer{font-family:Fredoka;font-weight:700;font-size:20px;min-width:56px;text-align:right}
+</style>
+<section id="game" class="hide">
+  <div class="gtop"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="prog"><span id="pf"></span></div><div class="combo" id="combo"></div><div class="timer hide" id="tm"></div></div>
+  <div class="stage" id="stage"><svg id="gglobe" viewBox="0 0 380 380"></svg><div id="vis"></div></div>
+  <div class="q" id="qt"></div>
+  <div id="ch"></div>
+  <div id="fb" class="hide"><div><h3 id="fbT"></h3><p id="fbP"></p></div><button id="next">Continuer</button></div>
+</section>
+
+<style>
+#learn{max-width:560px;margin:auto;padding:12px 16px 30px}
+.card{margin-top:16px;perspective:1000px;min-height:360px}
+.inner{position:relative;min-height:360px;transition:transform .45s;transform-style:preserve-3d}
+.card.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;background:var(--sea);color:#fff;display:grid;place-items:center;text-align:center;padding:22px;gap:10px;align-content:center}
+.back{transform:rotateY(180deg);background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.face img{width:min(70%,240px);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);background:#fff}
+.face h3{font-size:30px;font-weight:600}
+.face p{margin:0;opacity:.85}
+.lrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.lrow button{border-radius:16px;padding:14px;font-weight:800;min-height:56px;color:#fff}
+#lNo{background:var(--bad);box-shadow:0 4px 0 #a5282c}#lYes{background:var(--ok);box-shadow:0 4px 0 #13804e}
+#lFlip{width:100%;margin-top:16px;background:var(--coral);color:#fff;border-radius:16px;padding:14px;font-weight:800;min-height:56px;box-shadow:0 4px 0 #c4442c}
+</style>
+<section id="learn" class="hide">
+  <div class="gtop"><button class="x" id="lquit" aria-label="Quitter">✕</button><div class="prog"><span id="lpf"></span></div><div class="combo" id="lcount"></div></div>
+  <div class="card" id="lcard"><div class="inner"><div class="face" id="lfront"></div><div class="face back" id="lback"></div></div></div>
+  <button id="lFlip">Retourner la carte</button>
+  <div class="lrow hide" id="lrow"><button id="lNo">À revoir</button><button id="lYes">Je savais</button></div>
+</section>
+
+<style>
+#end{max-width:560px;margin:auto;padding:28px 16px 40px;text-align:center}
+.stars{display:flex;justify-content:center;gap:10px;margin:8px 0 14px}
+.stars svg{width:62px;height:62px;fill:var(--line);transition:fill .3s,transform .3s}
+.stars svg.on{fill:var(--gold);transform:scale(1.08)}
+#end h2{font-size:36px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.kpis div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 6px}
+.kpis b{font-family:Fredoka;font-size:28px;font-weight:600;display:block}
+.kpis small{color:var(--mute);font-weight:700}
+.rev{text-align:left;background:var(--card);border-radius:18px;padding:12px 16px;margin-bottom:16px;border:2px solid var(--line)}
+.rev h3{font-size:18px;font-weight:600;margin-bottom:6px}
+.rev li{margin:4px 0}
+.erow{display:grid;gap:10px}
+</style>
+<section id="end" class="hide">
+  <div class="stars" id="stars"></div>
+  <h2 id="eT"></h2>
+  <p id="eP" style="color:var(--mute)"></p>
+  <div class="kpis"><div><b id="kS"></b><small>bonnes réponses</small></div><div><b id="kX"></b><small>XP gagnés</small></div><div><b id="kC"></b><small>meilleur combo</small></div></div>
+  <div class="rev hide" id="rev"><h3>À retenir</h3><ul id="revL" style="margin:0;padding-left:18px"></ul></div>
+  <div class="erow"><button class="big pri" id="again"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Rejouer</b><small>Nouvelle partie dans ce mode</small></span></button><button class="big" id="home2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg><span><b>Retour au port</b><small>Choisir un autre mode</small></span></button></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+
+const CONT={EU:'Europe',AS:'Asie',AF:'Afrique',NA:'Amérique du Nord et centrale',SA:'Amérique du Sud',OC:'Océanie'};
+const OCEANS=[
+ {id:'Pacifique',n:'océan Pacifique',pts:[[-150,5],[170,20],[-120,-30],[160,-15],[-145,40],[-100,-5]],f:"Le plus grand et le plus profond : il couvre environ un tiers de la Terre. La fosse des Mariannes y plonge à près de 11 000 m."},
+ {id:'Atlantique',n:'océan Atlantique',pts:[[-35,25],[-20,-20],[-40,45],[-15,2],[-25,-40],[-60,30]],f:"Deuxième océan du globe, il sépare les Amériques de l'Europe et de l'Afrique. Une dorsale le parcourt du nord au sud."},
+ {id:'Indien',n:'océan Indien',pts:[[75,-15],[62,-5],[90,-30],[82,-5],[55,-25],[100,-15]],f:"Troisième océan, le plus chaud. Il baigne l'Afrique de l'Est, le sud de l'Asie et l'Australie."},
+ {id:'Arctique',n:'océan Arctique',pts:[[0,86],[150,80],[-150,78],[60,82],[-60,84]],f:"Le plus petit et le moins profond, en grande partie couvert de banquise autour du pôle Nord."},
+ {id:'Austral',n:'océan Austral',pts:[[0,-60],[90,-62],[-120,-66],[150,-62],[-40,-58],[45,-60]],f:"Il entoure l'Antarctique. Le courant circumpolaire antarctique, le plus puissant du monde, y tourne d'ouest en est."}
+];
+const SEAS=[
+ ['Méditerranée',[18,35],'Atlantique',"Presque fermée, reliée à l'Atlantique par le détroit de Gibraltar (14 km de large)."],
+ ['Mer Noire',[34,43.2],'Atlantique',"Reliée à la Méditerranée par le Bosphore et les Dardanelles. Le Danube et le Dniepr s'y jettent."],
+ ['Mer Caspienne',[50.5,42],'—',"Le plus grand lac salé du monde, sans accès à l'océan. La Volga l'alimente."],
+ ['Mer Rouge',[38,20],'Indien',"Étroite et très salée, entre l'Afrique et la péninsule Arabique ; le canal de Suez la relie à la Méditerranée."],
+ ['Mer Baltique',[19.5,57.5],'Atlantique',"Peu salée, entourée par la Suède, la Finlande, les pays baltes, la Pologne et l'Allemagne."],
+ ['Mer du Nord',[3,56],'Atlantique',"Entre la Grande-Bretagne, la Norvège, le Danemark, l'Allemagne et le Benelux. Le Rhin et la Tamise s'y jettent."],
+ ['Manche',[-2,50.2],'Atlantique',"Sépare la France de l'Angleterre ; le tunnel sous la Manche la traverse au pas de Calais."],
+ ['Golfe de Gascogne',[-4.5,45.2],'Atlantique',"Grand golfe bordé par la côte atlantique française et le nord de l'Espagne."],
+ ['Mer Adriatique',[15.5,43],'Atlantique',"Bras de la Méditerranée entre l'Italie et les Balkans ; Venise est au fond."],
+ ['Mer Égée',[25,38.5],'Atlantique',"Entre la Grèce et la Turquie, parsemée de milliers d'îles."],
+ ['Mer Tyrrhénienne',[12,40],'Atlantique',"Partie de la Méditerranée encadrée par l'Italie, la Corse, la Sardaigne et la Sicile."],
+ ['Mer de Norvège',[3,68],'Atlantique',"Au large de la Norvège ; le Gulf Stream y garde les côtes libres de glace."],
+ ['Mer de Barents',[40,74],'Arctique',"Au nord de la Norvège et de la Russie ; Mourmansk y reste un port libre de glace."],
+ ['Mer des Caraïbes',[-75,15],'Atlantique',"Entre l'Amérique centrale, le nord de l'Amérique du Sud et les Antilles."],
+ ['Golfe du Mexique',[-90,25],'Atlantique',"Bordé par les États-Unis, le Mexique et Cuba ; le Mississippi s'y jette."],
+ ['Mer des Sargasses',[-60,28],'Atlantique',"La seule mer sans côtes, délimitée par des courants. Les anguilles d'Europe y naissent."],
+ ['Baie d\'Hudson',[-85,60],'Arctique',"Immense mer intérieure du Canada, gelée une grande partie de l'année."],
+ ['Mer de Béring',[-178,58],'Pacifique',"Entre la Sibérie et l'Alaska ; le détroit de Béring la relie à l'Arctique."],
+ ['Golfe d\'Alaska',[-145,57],'Pacifique',"Grand golfe au sud de l'Alaska, bordé de glaciers."],
+ ['Mer d\'Okhotsk',[150,53],'Pacifique',"Entre la Sibérie, le Kamtchatka, les Kouriles et Hokkaido ; l'Amour s'y jette."],
+ ['Mer du Japon',[135,40],'Pacifique',"Entre le Japon, la Corée et la Russie."],
+ ['Mer Jaune',[123,35.5],'Pacifique',"Entre la Chine et la Corée, colorée par les limons du fleuve Jaune."],
+ ['Mer de Chine orientale',[125,29],'Pacifique',"Entre la Chine, Taïwan, la Corée du Sud et le Japon ; le Yangzi Jiang s'y jette."],
+ ['Mer de Chine méridionale',[113,12],'Pacifique',"Entre le Viêt Nam, les Philippines, la Malaisie et la Chine ; le Mékong s'y jette."],
+ ['Mer des Philippines',[132,20],'Pacifique',"À l'est des Philippines ; c'est là que se trouve la fosse des Mariannes, à sa bordure est."],
+ ['Mer de Corail',[155,-18],'Pacifique',"Au nord-est de l'Australie ; elle abrite la Grande Barrière de corail."],
+ ['Mer de Tasman',[160,-38],'Pacifique',"Entre l'Australie et la Nouvelle-Zélande."],
+ ['Mer d\'Arafura',[135,-9.5],'Pacifique',"Peu profonde, entre l'Australie et la Nouvelle-Guinée."],
+ ['Mer d\'Arabie',[64,15],'Indien',"Entre la péninsule Arabique et l'Inde ; l'Indus s'y jette."],
+ ['Golfe Persique',[51,27],'Indien',"Entre l'Iran et la péninsule Arabique ; le détroit d'Ormuz en est la porte."],
+ ['Golfe d\'Aden',[48,12.5],'Indien',"Entre le Yémen et la Somalie, il relie la mer Rouge à l'océan Indien."],
+ ['Golfe du Bengale',[88,15],'Indien',"Le plus grand golfe du monde ; le Gange et le Brahmapoutre s'y jettent."],
+ ['Mer d\'Andaman',[96,10],'Indien',"Entre la Birmanie, la Thaïlande et les îles Andaman."],
+ ['Mer de Weddell',[-45,-72],'Austral',"Grande mer bordant l'Antarctique, couverte d'icebergs géants."],
+ ['Mer de Ross',[-175,-75],'Austral',"Profonde baie de l'Antarctique, couverte en partie par la plus grande barrière de glace."]
+].map(([n,p,o,f])=>({id:n,n,p,o,f}));
+const RIVERS=[
+ ['Nil','AF',6650,'Méditerranée','Ouganda, Soudan du Sud, Soudan, Égypte',[[33.2,0.4],[32.5,3.6],[31.6,9.5],[32.5,15.6],[33.5,18],[31.5,21.5],[32.9,24.1],[31.2,30],[31,31.5]],"Le plus long fleuve d'Afrique ; sa crue annuelle a fait naître l'Égypte antique."],
+ ['Amazone','SA',6400,'océan Atlantique','Pérou, Colombie, Brésil',[[-73.5,-4.5],[-70,-3.8],[-65,-3.3],[-60,-3.1],[-55,-2.3],[-52,-1.5],[-50,-0.2]],"Le fleuve au plus grand débit du monde : environ un cinquième de l'eau douce qui rejoint les océans."],
+ ['Yangzi Jiang','AS',6300,'mer de Chine orientale','Chine',[[91,34],[97,33],[100,28],[104.6,28.8],[106.5,29.6],[111.3,30.7],[114.3,30.6],[117,31],[121.5,31.4]],"Plus long fleuve d'Asie ; le barrage des Trois-Gorges le coupe et Shanghai est à son embouchure."],
+ ['Mississippi','NA',3730,'golfe du Mexique','États-Unis',[[-95.2,47.2],[-93.2,45],[-91,43],[-90.2,38.6],[-89.5,36],[-91,33],[-91.2,30.4],[-89.3,29.2]],"Avec le Missouri, il forme l'un des plus longs systèmes fluviaux du monde. La Nouvelle-Orléans est près de son delta."],
+ ['Ienisseï','AS',3487,'mer de Kara (Arctique)','Russie',[[92,51.7],[92.9,56],[92,61],[87.5,66],[86,69.5],[82.5,72]],"Il coule du sud au nord à travers la Sibérie et sépare souvent la plaine de Sibérie occidentale du plateau central."],
+ ['Fleuve Jaune','AS',5464,'mer de Bohai','Chine',[[96,35],[101.7,36],[103.8,36.1],[106.5,39],[110,40.7],[111.2,39.5],[110.4,35.5],[113.6,34.9],[116.9,36.7],[119.2,37.8]],"Huang He en chinois ; ses limons jaunes lui donnent son nom. Berceau de la civilisation chinoise."],
+ ['Ob','AS',3650,'golfe de l\'Ob (Arctique)','Russie',[[85,52],[83,55],[78,59],[69,61],[66.5,66.5],[71.5,67]],"Grand fleuve sibérien qui se termine par un estuaire de près de 1 000 km."],
+ ['Congo','AF',4700,'océan Atlantique','RD Congo, Congo',[[27.5,-9],[26,-5],[25.2,0.5],[22,2],[18.3,0.8],[16,-2],[15.3,-4.3],[13.5,-5.8],[12.3,-6]],"Le fleuve le plus profond du monde et le deuxième par le débit. Il franchit l'équateur deux fois."],
+ ['Mékong','AS',4350,'mer de Chine méridionale','Chine, Birmanie, Laos, Thaïlande, Cambodge, Viêt Nam',[[94,33],[98.8,28],[100.5,21],[102.6,18],[105.8,15.1],[106,11.5],[106.7,9.7]],"Il traverse six pays et finit en un immense delta rizicole au Viêt Nam."],
+ ['Niger','AF',4180,'golfe de Guinée','Guinée, Mali, Niger, Bénin, Nigeria',[[-10.5,9.2],[-8,12.6],[-4,14.5],[-3,16.7],[0,16],[2.1,13.5],[3.5,11.7],[6,9],[6.7,6],[6.1,4.4]],"Il dessine un grand boomerang : il part vers le désert, passe près de Tombouctou, puis redescend vers l'océan."],
+ ['Volga','EU',3530,'mer Caspienne','Russie',[[33,57],[37,57.5],[40,57.6],[44,56.3],[49,55.8],[48,53],[46,51.5],[44.5,48.7],[47.8,46.4]],"Le plus long fleuve d'Europe ; il ne rejoint aucun océan mais la mer Caspienne."],
+ ['Danube','EU',2850,'mer Noire','Allemagne, Autriche, Slovaquie, Hongrie, Croatie, Serbie, Roumanie, Bulgarie, Moldavie, Ukraine',[[8.2,48],[11,48.7],[16.4,48.2],[19,47.5],[19,45.5],[20.5,44.8],[22.6,44.3],[26,43.7],[28,44.2],[29.7,45.2]],"Le fleuve qui traverse le plus de pays (dix) et quatre capitales : Vienne, Bratislava, Budapest, Belgrade."],
+ ['Rhin','EU',1233,'mer du Nord','Suisse, Liechtenstein, Autriche, Allemagne, France, Pays-Bas',[[8.7,46.6],[9.5,47.3],[8.5,47.6],[7.6,47.6],[7.8,48.6],[8.3,49.9],[7.6,50.4],[6.9,50.9],[6.2,51.8],[4.1,52]],"Grand axe de transport de l'Europe ; il marque une partie de la frontière franco-allemande et finit près de Rotterdam."],
+ ['Seine','EU',777,'Manche','France',[[4.7,47.5],[4,48.3],[3,48.4],[2.35,48.85],[1.5,49.1],[0.1,49.45]],"Elle naît sur le plateau de Langres, traverse Paris et se jette au Havre."],
+ ['Loire','EU',1006,'océan Atlantique','France',[[4.2,44.8],[4,45.6],[3.3,46.6],[2.9,47.4],[1.9,47.9],[0.7,47.4],[-0.5,47.4],[-1.55,47.2],[-2.2,47.28]],"Le plus long fleuve de France, réputé sauvage. Elle passe par Orléans, Tours, Angers et Nantes."],
+ ['Rhône','EU',812,'Méditerranée','Suisse, France',[[8.4,46.6],[7,46.2],[6.15,46.2],[5.8,45.9],[4.85,45.75],[4.8,44.9],[4.8,43.9],[4.6,43.5]],"Né d'un glacier suisse, il traverse le Léman, Lyon et Avignon et finit en Camargue."],
+ ['Garonne','EU',529,'océan Atlantique (estuaire de la Gironde)','Espagne, France',[[0.7,42.8],[1.44,43.6],[0.6,44.2],[-0.57,44.84],[-0.8,45.4]],"Née dans les Pyrénées espagnoles, elle passe par Toulouse et Bordeaux puis rejoint la Dordogne dans la Gironde."],
+ ['Pô','EU',652,'mer Adriatique','Italie',[[7.1,44.7],[7.7,45.07],[9,45.1],[10.6,45],[11.8,45],[12.5,44.95]],"Le plus long fleuve d'Italie ; il irrigue la plaine du Pô, cœur agricole et industriel du pays."],
+ ['Tamise','EU',346,'mer du Nord','Royaume-Uni',[[-2,51.7],[-1.25,51.75],[-1,51.45],[-0.5,51.48],[-0.12,51.5],[0.4,51.47],[0.9,51.5]],"Elle traverse Oxford puis Londres avant un long estuaire vers la mer du Nord."],
+ ['Elbe','EU',1094,'mer du Nord','Tchéquie, Allemagne',[[15.5,50.7],[15.8,50.2],[14.5,50.3],[14,50.9],[13.7,51.05],[12.6,51.9],[11.6,52.1],[11.6,53],[10,53.55],[8.7,53.9]],"Elle passe par Dresde puis Hambourg, grand port allemand."],
+ ['Dniepr','EU',2200,'mer Noire','Russie, Biélorussie, Ukraine',[[33,55.9],[32,54.8],[30.3,53.9],[30.6,51.5],[30.5,50.45],[32,49.4],[35,48.4],[35.1,47.8],[33.4,46.75],[32.3,46.5]],"Quatrième fleuve d'Europe ; il traverse Kyiv du nord au sud."],
+ ['Gange','AS',2525,'golfe du Bengale','Inde, Bangladesh',[[79,31],[78.2,29.9],[80.3,26.5],[83,25.3],[85.1,25.6],[88,24.5],[90,23],[90.5,22.2]],"Fleuve sacré de l'hindouisme ; avec le Brahmapoutre il forme le plus grand delta du monde."],
+ ['Indus','AS',3180,'mer d\'Arabie','Chine, Inde, Pakistan',[[81.2,31],[77.5,34.1],[74.5,35.8],[72.2,33.9],[71.3,31],[69.5,27],[68.4,25.3],[67.4,24]],"Colonne vertébrale du Pakistan ; il a donné son nom à l'Inde et vu naître la civilisation de l'Indus."],
+ ['Euphrate','AS',2800,'golfe Persique (par le Chatt-el-Arab)','Turquie, Syrie, Irak',[[39.5,39],[38.5,37],[38.2,36],[40.1,35],[42.5,33.5],[44.3,32],[46.5,31],[47.8,30.5],[48.5,29.9]],"Avec le Tigre, il encadre la Mésopotamie, « le pays entre les fleuves »."],
+ ['Tigre','AS',1850,'golfe Persique (par le Chatt-el-Arab)','Turquie, Syrie, Irak',[[39.8,38.5],[42.2,37.3],[43.1,36.3],[43.7,34.2],[44.4,33.3],[46.1,32.5],[47.4,31],[48.5,29.9]],"Il traverse Bagdad et rejoint l'Euphrate pour former le Chatt-el-Arab."],
+ ['Amour','AS',2824,'mer d\'Okhotsk','Russie, Chine',[[120,52.6],[124,53.4],[127.5,50.3],[130.5,48],[135,48.5],[137,50.5],[140.5,52.9]],"Il forme une longue frontière entre la Russie et la Chine."],
+ ['Léna','AS',4400,'mer des Laptev (Arctique)','Russie',[[108,54],[106.5,57],[112,59.5],[120,60.5],[129.7,62],[127.5,66.5],[125,70],[127,72.5]],"Elle naît près du lac Baïkal et traverse Iakoutsk, l'une des villes les plus froides du monde."],
+ ['Zambèze','AF',2574,'océan Indien','Zambie, Angola, Namibie, Botswana, Zimbabwe, Mozambique',[[24.2,-11.4],[22.7,-14],[23.4,-17.5],[25.85,-17.9],[28.7,-16.5],[30.5,-15.6],[33.5,-16.1],[35.5,-17.5],[36.3,-18.9]],"Il plonge dans les chutes Victoria, entre la Zambie et le Zimbabwe."],
+ ['Orénoque','SA',2140,'océan Atlantique','Venezuela, Colombie',[[-64,2.3],[-67.5,3.8],[-67.5,6.3],[-66,7.6],[-63.5,8.1],[-61.5,8.6],[-60.5,8.6]],"Il décrit un grand arc à travers le Venezuela et finit en un delta de nombreux bras."],
+ ['Paraná','SA',4880,'Río de la Plata (océan Atlantique)','Brésil, Paraguay, Argentine',[[-51,-20],[-53,-22.5],[-55,-25.5],[-58.5,-27.4],[-60.7,-31.6],[-60.6,-33],[-58.4,-34]],"Deuxième fleuve d'Amérique du Sud ; il forme avec l'Uruguay le Río de la Plata, entre Buenos Aires et Montevideo."],
+ ['Saint-Laurent','NA',1197,'golfe du Saint-Laurent','Canada, États-Unis',[[-76.4,44.2],[-75,45],[-73.6,45.5],[-71.2,46.8],[-69,48.2],[-65,49.3]],"Il relie les Grands Lacs à l'Atlantique et passe par Montréal et Québec."],
+ ['Colorado','NA',2330,'golfe de Californie','États-Unis, Mexique',[[-105.8,40.3],[-107.5,39.5],[-109.6,38.5],[-110.7,37.3],[-112.1,36.1],[-114.5,36],[-114.6,34.5],[-114.7,32.7],[-115,31.8]],"Il a creusé le Grand Canyon ; tant d'eau est prélevée qu'il atteint rarement la mer."],
+ ['Mackenzie','NA',1738,'mer de Beaufort (Arctique)','Canada',[[-117.5,61.2],[-121,61.8],[-123.5,64.9],[-127,66.3],[-134,68.2],[-135,69]],"Plus long fleuve du Canada avec ses affluents ; il coule vers l'océan Arctique."],
+ ['Murray','OC',2508,'océan Indien (Grande Baie australienne)','Australie',[[148.2,-36.8],[147,-36.1],[144.7,-36.1],[142,-34.2],[140.7,-34.2],[139.3,-35.2],[138.9,-35.55]],"Le plus long fleuve d'Australie ; il irrigue le principal bassin agricole du pays."]
+].map(([n,ct,len,mouth,cs,line,f])=>({id:n,n,ct,len,mouth,cs,line,f}));
+
+let C=[],FL={},WORLD=null,FEAT={};
+const KEY='orbalia-v1';
+let S={xp:0,streak:0,last:0,day:0,dayXp:0,cont:['EU','AS','AF','NA','SA','OC'],diff:1,box:{},snd:1};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const ICON={
+ flag:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h2v20H5z"/><path d="M8 3h11l-2.5 4.5L19 12H8z"/></svg>',
+ cap:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
+ pays:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+ ocean:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 8c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0M2 13c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0M2 18c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0"/></svg>',
+ mer:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2v13H4zM13 5l7 10h-7z"/><path d="M2 17h20l-3 4H5z"/></svg>',
+ fleuve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 2c6 3-4 7 2 10s-4 7 4 10M14 2c4 2-1 5 3 8"/></svg>'
+};
+const MODES=[
+ {id:'flag',t:'Drapeaux',d:'197 drapeaux à reconnaître',c:'#ff6447'},
+ {id:'cap',t:'Capitales',d:'Du pays à la capitale et retour',c:'#e0a21a'},
+ {id:'pays',t:'Pays',d:'Repère-les sur le globe',c:'#1fae6b'},
+ {id:'ocean',t:'Océans',d:'Les 5 océans de la planète',c:'#2b6fd6'},
+ {id:'mer',t:'Mers',d:'35 mers et golfes',c:'#0d9aa6'},
+ {id:'fleuve',t:'Fleuves',d:'34 grands fleuves tracés',c:'#7a5af0'}
+];
+const TITLES=['Mousse','Matelot','Explorateur','Navigateur','Cartographe','Capitaine','Commandant','Amiral','Grand Amiral','Légende des atlas'];
+const lvl=xp=>{let n=1,need=100,acc=0;while(xp>=acc+need){acc+=need;n++;need=Math.round(need*1.25)}return{n,into:xp-acc,need}};
+const INT=[0,1,2,4,8,16];
+const GOAL=60;
+
+function items(m){
+ const inC=x=>S.cont.includes(x.ct);
+ if(m==='flag')return C.filter(c=>FL[c.c]&&inC(c));
+ if(m==='cap')return C.filter(inC);
+ if(m==='pays')return C.filter(c=>c.num&&FEAT[c.num]&&inC(c));
+ if(m==='ocean')return OCEANS;
+ if(m==='mer')return SEAS;
+ const r=RIVERS.filter(inC);return r.length>=4?r:RIVERS;
+}
+const bx=(m,id)=>(S.box[m]||{})[id]||null;
+function setBox(m,id,ok){
+ S.box[m]=S.box[m]||{};const o=S.box[m][id]||{b:0,d:0};
+ o.b=ok?Math.min(5,o.b+1):0;o.d=dayNum()+INT[o.b];S.box[m][id]=o;
+}
+function mastery(m){const all=m==='flag'?C.filter(c=>FL[c.c]):m==='cap'?C:m==='pays'?C.filter(c=>c.num&&FEAT[c.num]):m==='ocean'?OCEANS:m==='mer'?SEAS:RIVERS;if(!all.length)return 0;return all.filter(x=>(bx(m,x.id||x.c)||{}).b>=3).length/all.length}
+const idOf=x=>x.id||x.c;
+
+function pickSession(m,n){
+ const all=items(m),d=dayNum();
+ const due=[],seen=[],fresh=[];
+ for(const x of all){const o=bx(m,idOf(x));if(!o)fresh.push(x);else if(o.d<=d)due.push(x);else seen.push(x)}
+ due.sort((a,b)=>bx(m,idOf(a)).b-bx(m,idOf(b)).b);
+ const out=due.slice(0,n-3);
+ const nNew=Math.min(m==='ocean'?5:4,n-out.length);
+ out.push(...shuf(fresh).slice(0,nNew));
+ const pool=shuf(seen.concat(due.slice(n-3)));
+ while(out.length<n&&pool.length)out.push(pool.pop());
+ const rest=shuf(fresh.slice());while(out.length<n&&rest.length){const x=rest.pop();if(!out.includes(x))out.push(x)}
+ if(m==='ocean')while(out.length<n)out.push(rnd(all));
+ return shuf(out).slice(0,n);
+}
+
+const nCh=()=>[3,4,6][S.diff];
+function distract(m,x,key){
+ let pool=items(m).filter(y=>y!==x);
+ const same=pool.filter(y=>y.ct&&y.ct===x.ct);
+ if(m==='mer'&&S.diff>0){const so=SEAS.filter(y=>y!==x&&y.o===x.o);if(so.length>=nCh()-1)pool=so}
+ else if(S.diff===2&&same.length>=nCh()-1)pool=same;
+ else if(S.diff===1&&same.length>=2)pool=shuf(same).slice(0,2).concat(shuf(pool).slice(0,4));
+ const out=[],seen=new Set([key(x)]);
+ for(const y of shuf(pool)){const k=key(y);if(!seen.has(k)){seen.add(k);out.push(y)}if(out.length>=nCh()-1)break}
+ return out;
+}
+const flagURL=c=>FL[c]?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FL[c]):'';
+
+function build(m,x){
+ const id=idOf(x),b=(bx(m,id)||{b:0}).b,inv=b>=2&&Math.random()<.5;
+ let q,vis,ans,ch,fact,label=x.n;
+ if(m==='flag'){
+  fact=`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`;
+  if(inv){q='Quel est le drapeau de ce pays ?';vis={t:'word',h:esc(x.n),s:CONT[x.ct]};ans=x.c;ch=[x,...distract(m,x,y=>y.c)].map(y=>({k:y.c,img:flagURL(y.c)}))}
+  else{q='À quel pays appartient ce drapeau ?';vis={t:'flag',c:x.c};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}))}
+ }else if(m==='cap'){
+  fact=`${x.cap} est la capitale de ${x.n}.${x.note?' '+x.note:''}`;label=`${x.n} → ${x.cap}`;
+  if(inv){q='De quel pays est-ce la capitale ?';vis={t:'word',h:esc(x.cap),s:'capitale'};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}))}
+  else{q='Quelle est sa capitale ?';vis={t:'word',h:esc(x.n),s:CONT[x.ct],img:flagURL(x.c)};ans=x.cap;ch=[x,...distract(m,x,y=>y.cap)].map(y=>({k:y.cap}))}
+ }else if(m==='pays'){
+  q='Quel est ce pays ?';vis={t:'globe',country:x.num};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}));fact=`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`;
+ }else if(m==='ocean'){
+  const p=rnd(x.pts);q='Quel océan est marqué ?';vis={t:'globe',pt:p,r:62};ans=x.id;
+  ch=shuf(OCEANS).filter(o=>o!==x).slice(0,Math.min(nCh(),5)-1).concat([x]).map(o=>({k:o.id}));fact=x.f;label=x.n;
+ }else if(m==='mer'){
+  q='Quelle étendue d\'eau est marquée ?';vis={t:'globe',pt:x.p,r:24};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}));fact=x.f+(x.o!=='—'?` (océan ${x.o})`:'');
+ }else{
+  fact=`${x.f} ${x.len.toLocaleString('fr-FR')} km · se jette dans ${x.mouth} · ${x.cs}.`;
+  if(inv){q=`Quel fleuve se jette dans ${x.mouth} ?`;vis={t:'word',h:esc(x.cs.split(', ').slice(-1)[0]),s:'il termine sa course dans ce pays'};
+   const ds=distract(m,x,y=>y.n).filter(y=>y.mouth!==x.mouth);ans=x.n;ch=[x,...ds].map(y=>({k:y.n}))}
+  else{q='Quel est ce fleuve ?';vis={t:'globe',line:x.line};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}))}
+ }
+ return{m,x,id,q,vis,ans,ch:shuf(ch),fact,label};
+}
+
+/* ---------- globe ---------- */
+function Globe(svg,size){
+ const g=d3.select(svg),W=size;
+ const proj=d3.geoOrthographic().translate([W/2,W/2]).clipAngle(90).precision(.4);
+ const path=d3.geoPath(proj),base=W/2-6;
+ const uid='g'+Math.random().toString(36).slice(2,7);
+ g.html(`<defs><radialGradient id="${uid}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3fc6c9"/><stop offset=".6" stop-color="#0d7a83"/><stop offset="1" stop-color="#053e46"/></radialGradient><filter id="${uid}f"><feGaussianBlur stdDeviation="3"/></filter></defs>`);
+ const sph=g.append('path').attr('fill',`url(#${uid})`);
+ const grat=g.append('path').attr('fill','none').attr('stroke','rgba(255,255,255,.14)').attr('stroke-width',.7);
+ const land=g.append('path').attr('fill','#f2d49b').attr('stroke','#c99f5a').attr('stroke-width',.5);
+ const hl=g.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',1.2);
+ const glow=g.append('path').attr('fill','none').attr('stroke','#9ff3ff').attr('stroke-width',9).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.6).attr('filter',`url(#${uid}f)`);
+ const line=g.append('path').attr('fill','none').attr('stroke','#1b55d8').attr('stroke-width',4).attr('stroke-linecap','round').attr('stroke-linejoin','round');
+ const ring=g.append('path').attr('fill','rgba(255,100,71,.25)').attr('stroke','#ff6447').attr('stroke-width',3);
+ const dot=g.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',2.5);
+ const gr=d3.geoGraticule10();
+ let rot=[-10,-25,0],k=1,cur={},timer=null,spin=null,borders=null,landAll=null;
+ function draw(){
+  proj.rotate(rot).scale(base*k);
+  sph.attr('d',path({type:'Sphere'}));grat.attr('d',path(gr));
+  land.attr('d',landAll?path(landAll):null);
+  hl.attr('d',cur.f?path(cur.f):null);
+  const ls=cur.line?{type:'LineString',coordinates:cur.line}:null;
+  glow.attr('d',ls?path(ls):null);line.attr('d',ls?path(ls):null);
+  if(cur.pt){const t=(Date.now()%1600)/1600;ring.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*(.5+t*.8))())).attr('opacity',1-t);dot.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*.28)()))}
+  else{ring.attr('d',null);dot.attr('d',null)}
+ }
+ function setWorld(){landAll=WORLD;draw()}
+ function go(o){
+  if(spin){spin.stop();spin=null}
+  cur={f:o.f||null,line:o.line||null,pt:o.pt||null,pr:Math.max(1.2,(o.r||20)/9)};
+  let c=o.center,r=o.r||30;
+  const tr=[-c[0],-c[1],0];while(tr[0]-rot[0]>180)tr[0]-=360;while(tr[0]-rot[0]<-180)tr[0]+=360;
+  const tk=Math.max(1,(W*.4)/(base*Math.sin(Math.min(r,89)*Math.PI/180)));
+  const ir=d3.interpolate(rot,tr),ik=d3.interpolate(k,tk);
+  if(timer)timer.stop();
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  timer=d3.timer(e=>{const t=reduce?1:Math.min(1,e/900),s=d3.easeCubicInOut(t);rot=ir(s);k=ik(s);draw();if(t>=1&&!cur.pt){timer.stop();timer=null}});
+ }
+ function stop(){if(timer){timer.stop();timer=null}if(spin){spin.stop();spin=null}}
+ function idle(){cur={};if(timer){timer.stop();timer=null}k=1;if(spin)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw();return}spin=d3.timer(e=>{rot=[rot[0]+.15,-18,0];draw()})}
+ draw();
+ return{go,idle,setWorld,draw,stop};
+}
+function bigPoly(f){
+ if(f.geometry.type!=='MultiPolygon')return f;
+ let best=null,ba=-1;for(const p of f.geometry.coordinates){const ff={type:'Polygon',coordinates:p},a=d3.geoArea(ff);if(a>ba){ba=a;best=ff}}return best;
+}
+
+/* ---------- sound ---------- */
+let AC=null;
+function beep(ok){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime;(ok?[660,880]:[220,170]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,n+i*.09);g.gain.exponentialRampToValueAtTime(.12,n+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,n+i*.09+.2);o.connect(g).connect(AC.destination);o.start(n+i*.09);o.stop(n+i*.09+.22)})}catch(e){}}
+
+/* ---------- home ---------- */
+function ringSVG(p,c){const r=19,L=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="23" cy="23" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${L*p} ${L}" transform="rotate(-90 23 23)"/><text x="23" y="27" text-anchor="middle">${Math.round(p*100)}%</text></svg>`}
+function renderHome(){
+ const d=today();if(S.day!==d){S.day=d;S.dayXp=0}
+ const L=lvl(S.xp);
+ $('lvlNum').textContent=L.n;$('lvlName').textContent=TITLES[Math.min(L.n-1,TITLES.length-1)];
+ $('xpFill').style.width=(L.into/L.need*100)+'%';$('xpTxt').textContent=`${L.into} / ${L.need} XP`;
+ $('goalTxt').textContent=`Objectif du jour ${Math.min(S.dayXp,GOAL)}/${GOAL}`;
+ const yd=dayNum();$('streak').textContent=(S.last>=yd-1)?S.streak:0;$('xpTot').textContent=S.xp;
+ $('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" style="--c:${m.c}"><span class="ico">${ICON[m.id]}</span><span><h3>${m.t}</h3><p>${m.d}</p></span>${ringSVG(WORLD?mastery(m.id):0,m.c)}</button>`).join('');
+ $('conts').innerHTML=Object.entries(CONT).map(([k,v])=>`<button class="opt" data-c="${k}" aria-pressed="${S.cont.includes(k)}">${v}</button>`).join('');
+ $('diffs').innerHTML=['Facile · 3 choix','Normal · 4 choix','Expert · 6 choix, même région'].map((t,i)=>`<button class="opt" data-d="${i}" aria-pressed="${S.diff===i}">${t}</button>`).join('')+`<button class="opt" id="snd" aria-pressed="${!!S.snd}">Son ${S.snd?'activé':'coupé'}</button>`;
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b||!WORLD)return;if(b.dataset.m==='flag'&&!Object.keys(FL).length){$('load').textContent='Les drapeaux arrivent, encore un instant…';return}openPick(b.dataset.m)});
+$('conts').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(S.cont.includes(k)){if(S.cont.length>1)S.cont=S.cont.filter(x=>x!==k)}else S.cont.push(k);save();renderHome()});
+$('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snd')S.snd=S.snd?0:1;else S.diff=+b.dataset.d;save();renderHome()});
+
+let MODE=null;
+function openPick(m){MODE=m;const M=MODES.find(x=>x.id===m);$('pickT').innerHTML=`<span class="ico" style="--c:${M.c};background:${M.c}">${ICON[m]}</span>${M.t}`;
+ const all=items(m),d=dayNum();const due=all.filter(x=>{const o=bx(m,idOf(x));return o&&o.d<=d}).length,nw=all.filter(x=>!bx(m,idOf(x))).length;
+ $('pickP').textContent=`${due} notion${due>1?'s':''} à réviser aujourd'hui · ${nw} jamais vue${nw>1?'s':''} · ${Math.round(mastery(m)*100)} % maîtrisé`;
+ $('pick').classList.remove('hide');$('pick').querySelector('.pri').focus()}
+$('pickX').onclick=()=>$('pick').classList.add('hide');
+$('pick').addEventListener('click',e=>{if(e.target.id==='pick')$('pick').classList.add('hide');const b=e.target.closest('[data-k]');if(!b)return;$('pick').classList.add('hide');const k=b.dataset.k;if(k==='learn')startLearn(MODE);else startGame(MODE,k==='chrono')});
+
+function show(id){['home','game','learn','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('top').classList.toggle('hide',id!=='home');window.scrollTo(0,0);GG&&GG.stop();LN&&LN.gl&&LN.gl.stop();if(id==='home'){renderHome();HG&&HG.idle()}else HG&&HG.stop()}
+
+/* ---------- game ---------- */
+let G=null,GG=null,HG=null;
+function addXp(n){S.xp+=n;const d=today();if(S.day!==d){S.day=d;S.dayXp=0}S.dayXp+=n;const yd=dayNum();if(S.last!==yd){S.streak=(S.last===yd-1)?S.streak+1:1;S.last=yd}}
+function startGame(m,chrono){
+ const n=10;G={m,chrono,queue:chrono?[]:pickSession(m,n).map(x=>({x,re:0})),total:n,done:0,ok:0,combo:0,best:0,xp:0,miss:[],t:60,lock:false};
+ if(chrono){G.queue=shuf(items(m)).map(x=>({x,re:0}));G.total=0}
+ show('game');$('tm').classList.toggle('hide',!chrono);$('pf').parentElement.classList.toggle('hide',chrono);
+ if(chrono){clearInterval(G.iv);G.iv=setInterval(()=>{G.t--;$('tm').textContent=G.t+' s';if(G.t<=0){clearInterval(G.iv);finish()}},1000);$('tm').textContent='60 s'}
+ next();
+}
+function next(){
+ $('fb').classList.add('hide');
+ if(!G.queue.length){if(G.chrono)G.queue=shuf(items(G.m)).map(x=>({x,re:0}));else return finish()}
+ const it=G.queue.shift();G.cur=build(G.m,it.x);G.cur.re=it.re;G.lock=false;
+ const Q=G.cur,v=Q.vis;
+ $('qt').textContent=Q.q;
+ const gs=$('gglobe'),vs=$('vis');
+ if(v.t==='globe'){gs.classList.remove('hide');vs.innerHTML='';
+  if(v.country){const f=FEAT[v.country],bp=bigPoly(f),a=d3.geoArea(bp),ang=Math.sqrt(a/Math.PI)*180/Math.PI;GG.go({f,center:d3.geoCentroid(bp),r:Math.max(9,Math.min(70,ang*2.6))})}
+  else if(v.line){const ls={type:'LineString',coordinates:v.line};const c=d3.geoCentroid(ls),r=Math.max(...v.line.map(p=>d3.geoDistance(c,p)))*180/Math.PI;GG.go({line:v.line,center:c,r:Math.max(10,r*1.5)})}
+  else GG.go({pt:v.pt,center:v.pt,r:v.r});
+ }else{gs.classList.add('hide');
+  vs.innerHTML=v.t==='flag'?`<img class="flagbig" alt="Drapeau à identifier" src="${flagURL(v.c)}">`:`<div class="word">${v.img?`<img alt="" src="${v.img}">`:''}<span>${v.h}</span><small>${esc(v.s||'')}</small></div>`}
+ $('ch').innerHTML=Q.ch.map((c,i)=>c.img?`<button class="c fl" data-i="${i}" aria-label="Drapeau ${i+1}"><img alt="" src="${c.img}"></button>`:`<button class="c" data-i="${i}">${esc(c.k)}</button>`).join('');
+ $('ch').style.gridTemplateColumns=Q.ch.length===3&&!Q.ch[0].img?'1fr':'';
+ const p=G.chrono?0:Math.min(1,G.done/G.total);$('pf').style.width=(p*100)+'%';
+ $('combo').textContent=G.combo>=2?'×'+G.combo:'';
+}
+$('ch').addEventListener('click',e=>{
+ const b=e.target.closest('.c');if(!b||G.lock)return;G.lock=true;
+ const Q=G.cur,c=Q.ch[+b.dataset.i],ok=c.k===Q.ans;
+ [...$('ch').children].forEach((el,i)=>{if(Q.ch[i].k===Q.ans)el.classList.add('ok');else if(el!==b)el.classList.add('dim')});
+ if(!ok)b.classList.add('bad');
+ beep(ok);
+ if(!Q.re||!ok)setBox(Q.m,Q.id,ok);
+ if(ok){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);const x=(G.chrono?5:10)+2*Math.min(G.combo-1,5);G.xp+=x;addXp(x);
+  const p=document.createElement('div');p.className='pop';p.textContent='+'+x;$('stage').appendChild(p);setTimeout(()=>p.remove(),900)}
+ else{G.combo=0;if(!G.miss.includes(Q))G.miss.push(Q);if(G.chrono)G.t=Math.max(0,G.t-3);else if(Q.re<1){G.queue.splice(Math.min(3,G.queue.length),0,{x:Q.x,re:1});G.total++}}
+ G.done++;
+ save();
+ $('fb').className=ok?'ok':'bad';
+ $('fbT').textContent=ok?rnd(['Exact !','Bien vu !','Parfait !','Bonne escale !']):`Raté : c'était ${Q.m==='flag'&&Q.vis.t==='word'?Q.x.n:Q.ans}`;
+ $('fbP').textContent=Q.fact;
+ $('fb').classList.remove('hide');
+ $('combo').textContent=G.combo>=2?'×'+G.combo:'';
+ $('pf').style.width=(G.chrono?0:Math.min(1,G.done/G.total)*100)+'%';
+ if(ok){clearTimeout(G.to);G.to=setTimeout(()=>{if(!$('game').classList.contains('hide')&&G.lock)next()},G.chrono?700:1600)}
+ $('next').focus({preventScroll:true});
+});
+$('next').onclick=()=>{clearTimeout(G.to);next()};
+$('quit').onclick=()=>{clearInterval(G&&G.iv);clearTimeout(G&&G.to);show('home')};
+function finish(){
+ clearInterval(G.iv);clearTimeout(G.to);
+ const asked=G.done,rate=asked?G.ok/asked:0,st=G.chrono?(G.ok>=15?3:G.ok>=9?2:G.ok>=4?1:0):(rate>=.95?3:rate>=.8?2:rate>=.6?1:0);
+ if(!G.chrono&&st===3){G.xp+=20;addXp(20)}
+ save();show('end');
+ $('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<st?'on':''}"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>`).join('');
+ $('eT').textContent=G.chrono?`${G.ok} en 60 secondes`:['Cap maintenu','Belle traversée','Excellente navigation','Sans faute !'][st];
+ $('eP').textContent=G.chrono?'Bat ton record en reprenant ce défi demain.':st===3?'Bonus de 20 XP pour le sans-faute.':`Les ${G.miss.length} notion${G.miss.length>1?'s':''} manquée${G.miss.length>1?'s':''} reviendront dès ta prochaine partie.`;
+ $('kS').textContent=G.chrono?G.ok:`${G.ok}/${asked}`;$('kX').textContent='+'+G.xp;$('kC').textContent='×'+G.best;
+ $('rev').classList.toggle('hide',!G.miss.length);
+ $('revL').innerHTML=G.miss.slice(0,8).map(q=>`<li><b>${esc(q.label)}</b> — ${esc(q.fact)}</li>`).join('');
+}
+$('again').onclick=()=>startGame(G.m,G.chrono);
+$('home2').onclick=()=>show('home');
+
+/* ---------- learn ---------- */
+let LN=null;
+function cardFaces(m,x){
+ if(m==='flag')return[`<img alt="Drapeau" src="${flagURL(x.c)}"><p>Quel pays ?</p>`,`<img alt="" src="${flagURL(x.c)}" style="width:120px"><h3>${esc(x.n)}</h3><p>Capitale : ${esc(x.cap)} · ${CONT[x.ct]}</p>`];
+ if(m==='cap')return[`<img alt="" src="${flagURL(x.c)}" style="width:120px"><h3>${esc(x.n)}</h3><p>Quelle capitale ?</p>`,`<h3>${esc(x.cap)}</h3><p>${esc(x.n)}${x.note?'<br><br>'+esc(x.note):''}</p>`];
+ if(m==='pays')return[`<h3>${esc(x.n)}</h3><p>Visualise-le : quels voisins, quelle mer ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:220px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>Capitale : ${esc(x.cap)}</p>`];
+ if(m==='ocean')return[`<h3>${esc(x.n)}</h3><p>Où se trouve-t-il ? Qu'a-t-il de particulier ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:200px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>${esc(x.f)}</p>`];
+ if(m==='mer')return[`<h3>${esc(x.n)}</h3><p>Où est-elle ? Quel océan ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:200px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>${esc(x.f)}</p>`];
+ return[`<h3>${esc(x.n)}</h3><p>Où coule-t-il ? Dans quoi se jette-t-il ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:200px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>${x.len.toLocaleString('fr-FR')} km · se jette dans ${esc(x.mouth)}<br>${esc(x.cs)}</p>`];
+}
+function startLearn(m){
+ const all=items(m);const list=all.slice().sort((a,b)=>((bx(m,idOf(a))||{b:-1}).b)-((bx(m,idOf(b))||{b:-1}).b)||Math.random()-.5).slice(0,12);
+ LN&&LN.gl&&LN.gl.stop();LN={m,list:shuf(list),i:0,known:0,again:new Set()};show('learn');lshow();
+}
+function lshow(){
+ if(LN.i>=LN.list.length){addXp(LN.known*3);save();G={m:LN.m,chrono:false,done:LN.list.length,ok:LN.known,best:0,xp:LN.known*3,miss:[]};
+  show('end');$('stars').innerHTML='';$('eT').textContent='Paquet terminé';$('eP').textContent=`${LN.known} sur ${LN.list.length-LN.again.size} connues. Enchaîne avec une partie pour vérifier en conditions réelles.`;$('kS').textContent=`${LN.known}/${LN.list.length-LN.again.size}`;$('kX').textContent='+'+LN.known*3;$('kC').textContent='—';$('rev').classList.add('hide');return}
+ const x=LN.list[LN.i],[f,b]=cardFaces(LN.m,x);
+ $('lcard').classList.remove('flip');$('lfront').innerHTML=f;$('lback').innerHTML=b;
+ $('lFlip').classList.remove('hide');$('lrow').classList.add('hide');
+ $('lpf').style.width=(LN.i/LN.list.length*100)+'%';$('lcount').textContent=`${LN.i+1}/${LN.list.length}`;
+ const s=$('lback').querySelector('.lg');
+ if(LN.gl){LN.gl.stop();LN.gl=null}
+ if(s){const gl=Globe(s,260);gl.setWorld();
+  if(LN.m==='pays'){const f2=FEAT[x.num],bp=bigPoly(f2);gl.go({f:f2,center:d3.geoCentroid(bp),r:Math.max(9,Math.min(70,Math.sqrt(d3.geoArea(bp)/Math.PI)*180/Math.PI*2.6))})}
+  else if(LN.m==='ocean'){gl.go({pt:x.pts[0],center:x.pts[0],r:62})}
+  else if(LN.m==='mer'){gl.go({pt:x.p,center:x.p,r:24})}
+  else{const ls={type:'LineString',coordinates:x.line},c=d3.geoCentroid(ls);gl.go({line:x.line,center:c,r:Math.max(10,Math.max(...x.line.map(p=>d3.geoDistance(c,p)))*180/Math.PI*1.5)})}
+  LN.gl=gl}
+}
+$('lFlip').onclick=()=>{$('lcard').classList.add('flip');$('lFlip').classList.add('hide');$('lrow').classList.remove('hide')};
+$('lcard').onclick=()=>{if(!$('lcard').classList.contains('flip'))$('lFlip').onclick()};
+$('lYes').onclick=()=>{setBox(LN.m,idOf(LN.list[LN.i]),true);LN.known++;LN.i++;save();lshow()};
+$('lNo').onclick=()=>{const x=LN.list[LN.i];setBox(LN.m,idOf(x),false);if(!LN.again.has(x)){LN.again.add(x);LN.list.push(x)}LN.i++;save();lshow()};
+$('lquit').onclick=()=>show('home');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pick').classList.contains('hide'))$('pick').classList.add('hide');}
+ if(!$('game').classList.contains('hide')&&!G.lock&&/^[1-6]$/.test(e.key)){const b=$('ch').children[+e.key-1];b&&b.click()}
+ if(!$('game').classList.contains('hide')&&G.lock&&e.key==='Enter'){e.preventDefault();$('next').click()}});
+
+/* ---------- boot ---------- */
+renderHome();
+async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(u);const tot=+r.headers.get('content-length')||0;const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('load').textContent=`Chargement ${label}… ${(n/1024|0)} Ko${tot?' / '+(tot/1024|0)+' Ko':''}`}const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))}
+(async()=>{
+ try{
+  C=await getJSON('countries.json','des pays');
+  const w=await getJSON('world.json','du globe');
+  const fc=topojson.feature(w,w.objects.countries);WORLD=fc;for(const f of fc.features){if(f.id==null)f.id='x-'+f.properties.name;FEAT[f.id]=f}
+  HG=Globe($('hglobe'),300);HG.setWorld();HG.idle();
+  GG=Globe($('gglobe'),380);GG.setWorld();
+  renderHome();
+  FL=await getJSON('flags.json','des drapeaux');
+  $('load').remove();renderHome();
+ }catch(e){$('load').textContent='Impossible de charger les données. Recharge la page.'}
+})();
+}
+</script>
+</body>
+</html>
