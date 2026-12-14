@@ -1,5 +1,5 @@
-const V='orbalia-v2';
-const CORE=['./','index.html','countries.json','world.json','flags.json','manifest.json','icon-192.png'];
+const V='orbalia-v3';
+const CORE=['./','index.html','countries.json','world.json','flags.json','france.json','france-map.json','manifest.json','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

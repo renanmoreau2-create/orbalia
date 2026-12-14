@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orbalia</title>
-<meta name="claude:search" content="Orbalia est un jeu de géographie mondiale en français : drapeaux, capitales, pays sur un globe 3D, océans, mers et fleuves. On joue des quiz à choix multiples, un défi du jour commun à tous et des défis entre amis par lien, on gagne XP, niveaux et trophées, et la répétition espacée fait revenir les notions oubliées. Style quiz éducatif gamifié, proche de Wordle et des cartes mémoire.">
-<meta name="description" content="Découvre le monde en jouant : drapeaux, capitales, pays, océans, mers et fleuves. Défi du jour, défis entre amis, trophées.">
+<meta name="claude:search" content="Orbalia est un jeu de géographie en français : le monde (drapeaux, capitales, pays sur un globe 3D, océans, mers, fleuves) et la France (régions, départements, préfectures, sous-préfectures, villes, rivières, montagnes, côtes). On joue des quiz à choix multiples, un défi du jour commun à tous et des défis entre amis par lien, on gagne XP, niveaux et trophées, et la répétition espacée fait revenir les notions oubliées. Style quiz éducatif gamifié, proche de Wordle et des cartes mémoire.">
+<meta name="description" content="Découvre le monde et la France en jouant : drapeaux, capitales, pays, mers, fleuves, régions, départements, préfectures. Défi du jour, défis entre amis, trophées.">
 <meta property="og:title" content="Orbalia — Découvre le monde">
 <meta property="og:description" content="Drapeaux, capitales, pays, océans, mers et fleuves. Relève le défi et compare ton score avec tes amis.">
 <meta property="og:image" content="https://renanmoreau2-create.github.io/orbalia/og.png">
@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chips{margin-left:auto;display:flex;gap:8px}
 .chip{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.18);border-radius:99px;padding:6px 12px;font-weight:800;font-size:15px}
 .chip svg{width:18px;height:18px}
+.shr{width:40px;height:36px;padding:0;justify-content:center;color:#fff}.shr svg{width:20px;height:20px}
 #hero{max-width:760px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;position:relative;z-index:1;padding-top:6px}
 #hero h1{font-size:clamp(32px,6vw,48px);font-weight:700}
 #hero p{margin:10px 0 14px;opacity:.92;max-width:34ch}
@@ -58,12 +59,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="chips">
       <span class="chip" title="Série de jours"><svg viewBox="0 0 24 24" fill="#ffc23d"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="streak">0</span></span>
       <span class="chip" title="Expérience"><svg viewBox="0 0 24 24" fill="#ffc23d"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><span id="xpTot">0</span></span>
+      <button class="chip shr" id="topShare" aria-label="Partager Orbalia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg></button>
     </div>
   </div>
   <div id="hero">
     <div>
       <h1>Découvre le monde.</h1>
-      <p>Six modes de jeu, des questions courtes et un carnet de bord qui suit tes progrès : explore la planète, mesure-toi à tes amis et progresse en t'amusant.</p>
+      <p>Quatorze modes de jeu, du globe aux sous-préfectures, et un carnet de bord qui suit tes progrès : explore, mesure-toi à tes amis et progresse en t'amusant.</p>
       <div class="lvl"><b id="lvlName">Mousse</b> · niveau <span id="lvlNum">1</span>
         <div class="xpbar"><span id="xpFill" style="width:0"></span></div>
         <small><span id="xpTxt">0 / 100 XP</span><span id="goalTxt">Objectif du jour 0/60</span></small>
@@ -112,13 +114,27 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
     <button class="day" id="dayBtn"><small id="dayN">Défi du jour</small><b id="dayT">10 questions, les mêmes pour tout le monde</b><span id="dayS">Un seul essai par jour. Compare ta grille avec tes amis.</span><div class="dots" id="dayDots"></div></button>
     <button class="duel" id="duelBtn"><small>Entre amis</small><b>Lance un défi</b><span>Joue 10 questions, envoie le lien : ton ami tombe sur les mêmes.</span></button>
   </div>
-  <div class="sec"><h2>Choisis ton exploration</h2><span style="color:var(--mute);font-size:14px">L'anneau = part maîtrisée</span></div>
+  <style>
+  .uni{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:5px;margin:0 0 14px}
+  .uni button{border-radius:13px;padding:10px;font-family:Fredoka;font-weight:600;font-size:18px;min-height:48px;color:var(--mute)}
+  .uni button[aria-pressed=true]{background:var(--sea);color:#fff}
+  .rk{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;margin-top:4px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink)}
+  .ranks{display:grid;gap:8px;margin-top:8px}
+  .rkb{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;min-height:56px}
+  .rkb[aria-pressed=true]{border-color:var(--sea);background:color-mix(in srgb,var(--sea) 12%,var(--card))}
+  .rkb svg{width:40px;height:40px}
+  .rkb b{font-family:Fredoka;font-weight:600;font-size:17px;display:block}
+  .rkb small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+  </style>
+  <div class="uni" role="group" aria-label="Terrain de jeu"><button id="uW" aria-pressed="true">Le monde</button><button id="uF" aria-pressed="false">J'explore la France</button></div>
+  <div class="sec"><h2 id="secT">Choisis ton exploration</h2><span style="color:var(--mute);font-size:14px">L'anneau = part maîtrisée</span></div>
   <div id="modes"></div>
-  <div class="lab">Continents (drapeaux, capitales, pays, fleuves)</div>
-  <div class="opts" id="conts" style="margin-top:8px"></div>
-  <div class="lab">Difficulté</div>
-  <div class="opts" id="diffs" style="margin-top:8px"></div>
-  <div class="tip"><b>Comment Orbalia te fait progresser.</b> Chaque notion vit dans une boîte de 0 à 5. Une bonne réponse la fait monter et l'espace dans le temps (1, 2, 4, 8, 16 jours). Une erreur la renvoie en boîte 0 et elle revient 3 questions plus tard dans la même partie. Les nouveautés arrivent par 3 ou 4 à la fois pour ne pas saturer. Une notion est maîtrisée à partir de la boîte 3.</div>
+  <div id="contBox"><div class="lab">Continents (drapeaux, capitales, pays, fleuves)</div>
+  <div class="opts" id="conts" style="margin-top:8px"></div></div>
+  <div class="lab">Niveau d'expédition</div>
+  <div class="ranks" id="ranks"></div>
+  <div class="opts" id="diffs" style="margin-top:12px"></div>
+  <div class="tip"><b>Comment Orbalia te fait progresser.</b> Chaque notion vit dans une boîte de 0 à 5. Une bonne réponse la fait monter et l'espace dans le temps (1, 2, 4, 8, 16 jours) ; une erreur la renvoie en boîte 0 et elle revient 3 questions plus tard. Avec le cap automatique, ton rang suit tes résultats mode par mode : plus de 85 % de réussite et tu es promu, moins de 45 % et tu consolides au rang d'avant.</div>
   <style>
   #badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
   .bd{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:4px;justify-items:center;text-align:center}
@@ -149,6 +165,10 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 .field{width:100%;font:16px Nunito;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}
 .links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .links a{display:grid;place-items:center;min-height:48px;border-radius:14px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px}
+.qrb{display:flex;gap:14px;align-items:center;background:#fff;color:#13292d;border-radius:18px;padding:12px;margin-top:12px}
+.qrb canvas{width:132px;height:132px;display:block;flex:none}
+.qrb b{font-family:Fredoka;font-weight:600;font-size:18px;display:block}.qrb span{font-size:14px}
+.qrb.big{flex-direction:column;text-align:center}.qrb.big canvas{width:min(70vw,260px);height:min(70vw,260px)}
 .url{font-size:13px;color:var(--mute);overflow-wrap:anywhere;margin-top:10px;user-select:all}
 #shImg{width:100%;border-radius:16px;margin-top:12px;display:block}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:12px 0}
@@ -161,6 +181,7 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
   <h2 id="shT">Partager</h2><p id="shP"></p>
   <div class="act"><button class="big pri" id="shNative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span><b>Partager</b><small>Messages, WhatsApp, réseaux…</small></span></button>
   <button class="big" id="shCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V4h12"/></svg><span><b id="shCopyT">Copier le message</b><small>Avec le lien, à coller où tu veux</small></span></button></div>
+  <div class="qrb" id="qrBox"><canvas id="qrC" width="220" height="220"></canvas><div><b>Il est à côté de toi ?</b><span>Fais-lui scanner ce code avec l'appareil photo de son téléphone : il arrive directement sur <span id="qrWhat">le jeu</span>.</span></div></div>
   <div class="links" id="shLinks"></div>
   <div class="url" id="shUrl"></div>
   <img id="shImg" class="hide" alt="Carte de résultat à partager">
@@ -217,9 +238,17 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 .combo{font-family:Fredoka;font-weight:700;color:var(--coral);min-width:56px;text-align:right}
 .stage{margin-top:14px;background:var(--sea2);border-radius:24px;position:relative;overflow:hidden;display:grid;place-items:center;min-height:200px}
 #gglobe{width:min(100%,380px);aspect-ratio:1;display:block}
-.flagbig{width:min(78%,300px);aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin:28px 0;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#fff}
+.fl43{display:block;aspect-ratio:4/3;overflow:hidden;background:#fff}.fl43 svg{width:100%;height:100%;display:block}
+.flagbig{width:min(78%,300px);border-radius:10px;margin:28px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#fmap{width:100%;max-width:440px;display:block}
+.capc{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:center;pointer-events:none}
+.capc span{background:rgba(6,33,38,.82);color:#fff;font-family:Fredoka;font-weight:600;font-size:19px;border-radius:12px;padding:6px 14px;text-align:center}
+.typ{display:grid;gap:10px}.typ input{font:700 18px Nunito;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.typ .row{display:grid;grid-template-columns:1fr auto;gap:10px}
+.typ button{border-radius:16px;padding:12px 16px;font-weight:800;min-height:52px}
+.tv{background:var(--coral);color:#fff;box-shadow:0 4px 0 #c4442c}.tj{background:var(--card);border:2px solid var(--line)!important}
 .word{font-family:Fredoka;font-weight:600;color:#fff;font-size:clamp(28px,7vw,42px);text-align:center;padding:34px 18px;display:grid;gap:10px;justify-items:center}
-.word img{width:88px;border-radius:6px}
+.word .fl43{width:88px;border-radius:6px}
 .word small{font:700 15px Nunito;opacity:.8}
 .q{font-family:Fredoka;font-weight:600;font-size:22px;margin:16px 2px 12px}
 #ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -228,7 +257,7 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 .c.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 4px 0 #13804e}
 .c.bad{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:0 4px 0 #a5282c;animation:shake .35s}
 .c.dim{opacity:.45}
-.c img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
+.c .fl43{width:100%;border-radius:8px}
 .c.fl{padding:8px}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #fb{margin-top:14px;border-radius:18px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;animation:up .2s}
@@ -243,7 +272,7 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 </style>
 <section id="game" class="hide">
   <div class="gtop"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="prog"><span id="pf"></span></div><div class="combo" id="combo"></div><div class="timer hide" id="tm"></div></div>
-  <div class="stage" id="stage"><svg id="gglobe" viewBox="0 0 380 380"></svg><div id="vis"></div></div>
+  <div class="stage" id="stage"><svg id="gglobe" viewBox="0 0 380 380"></svg><svg id="fmap" class="hide" viewBox="0 0 440 400"></svg><div id="vis"></div><div class="capc hide" id="capc"><span id="capT"></span></div></div>
   <div class="q" id="qt"></div>
   <div id="ch"></div>
   <div id="fb" class="hide"><div><h3 id="fbT"></h3><p id="fbP"></p></div><button id="next">Continuer</button></div>
@@ -256,7 +285,7 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 .card.flip .inner{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;background:var(--sea);color:#fff;display:grid;place-items:center;text-align:center;padding:22px;gap:10px;align-content:center}
 .back{transform:rotateY(180deg);background:var(--card);color:var(--ink);border:2px solid var(--line)}
-.face img{width:min(70%,240px);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);background:#fff}
+.face .fl43{width:min(70%,240px);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3)}.face .lg{width:min(100%,280px);border-radius:16px}
 .face h3{font-size:30px;font-weight:600}
 .face p{margin:0;opacity:.85}
 .lrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
@@ -294,7 +323,7 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
   <div class="vs hide" id="vs"></div>
   <div class="rev hide" id="rev"><h3>À retenir</h3><ul id="revL" style="margin:0;padding-left:18px"></ul></div>
   <div class="erow">
-    <button class="big pri" id="shareRes" style="background:#7a5af0;border-color:#7a5af0;box-shadow:0 4px 0 #5638c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span><b id="shareResT">Partager mon résultat</b><small id="shareResS">Grille + lien pour te défier</small></span></button><button class="big pri" id="again"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Rejouer</b><small>Nouvelle partie dans ce mode</small></span></button><button class="big" id="home2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg><span><b>Retour au port</b><small>Choisir un autre mode</small></span></button></div>
+    <button class="big pri" id="shareRes" style="background:#7a5af0;border-color:#7a5af0;box-shadow:0 4px 0 #5638c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span><b id="shareResT">Partager mon résultat</b><small id="shareResS">Grille + lien pour te défier</small></span></button><button class="big" id="qrRes"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zM13 3h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zM13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg><span><b>QR code</b><small>Fais jouer la personne à côté de toi</small></span></button><button class="big pri" id="again"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Rejouer</b><small>Nouvelle partie dans ce mode</small></span></button><button class="big" id="home2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg><span><b>Retour au port</b><small>Choisir un autre mode</small></span></button></div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -309,7 +338,7 @@ const rnd=a=>a[Math.floor(R()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
-
+const nf=n=>n.toLocaleString('fr-FR');
 const CONT={EU:'Europe',AS:'Asie',AF:'Afrique',NA:'Amérique du Nord et centrale',SA:'Amérique du Sud',OC:'Océanie'};
 const OCEANS=[
  {id:'Pacifique',n:'océan Pacifique',pts:[[-150,5],[170,20],[-120,-30],[160,-15],[-145,40],[-100,-5]],f:"Le plus grand et le plus profond : il couvre environ un tiers de la Terre. La fosse des Mariannes y plonge à près de 11 000 m."},
@@ -392,107 +421,177 @@ const RIVERS=[
  ['Murray','OC',2508,'océan Indien (Grande Baie australienne)','Australie',[[148.2,-36.8],[147,-36.1],[144.7,-36.1],[142,-34.2],[140.7,-34.2],[139.3,-35.2],[138.9,-35.55]],"Le plus long fleuve d'Australie ; il irrigue le principal bassin agricole du pays."]
 ].map(([n,ct,len,mouth,cs,line,f])=>({id:n,n,ct,len,mouth,cs,line,f}));
 
-let C=[],FL={},WORLD=null,FEAT={};
+
+/* ---------- état ---------- */
+let C=[],FL={},WORLD=null,FEAT={},FR=null,FRT=null,FRD={},FRG={},FRMESH=null;
 const KEY='orbalia-v1';
 const ALLC=['EU','AS','AF','NA','SA','OC'];
-let S={xp:0,streak:0,last:0,day:0,dayXp:0,cont:ALLC.slice(),diff:1,box:{},snd:1,name:'',bd:{},cnt:{},hist:[],daily:null};
+let S={xp:0,streak:0,last:0,day:0,dayXp:0,cont:ALLC.slice(),diff:1,auto:true,rk:{},acc:{},uni:'w',box:{},snd:1,name:'',bd:{},cnt:{},hist:[],daily:null};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
-S.cnt=Object.assign({games:0,perfect:0,combo:0,sent:0,daily:0,chrono:0,wins:0,modes:{}},S.cnt||{});S.bd=S.bd||{};S.hist=S.hist||[];
+S.cnt=Object.assign({games:0,perfect:0,combo:0,sent:0,daily:0,chrono:0,wins:0,promo:0,modes:{}},S.cnt||{});S.bd=S.bd||{};S.hist=S.hist||[];S.rk=S.rk||{};S.acc=S.acc||{};if(S.auto===undefined)S.auto=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
+/* ---------- rangs ---------- */
+const RANKS=[
+ {n:'Mousse',d:'Les grands repères, 3 propositions',c:'#1fae6b'},
+ {n:'Navigateur',d:'Le tour complet, 4 propositions',c:'#2b6fd6'},
+ {n:'Cartographe',d:'Les détails, 6 propositions voisines',c:'#7a5af0'},
+ {n:'Géographe d\'exception',d:'Tout, réponse à écrire soi-même',c:'#ff6447'}
+];
+const rankIcon=(i,c)=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="${c}"/><path d="M20 7l3.2 8.8L32 20l-8.8 3.2L20 32l-3.2-8.8L8 20l8.8-4.2z" fill="#fff" opacity="${.45+i*.18}"/>${Array.from({length:i+1},(_,k)=>`<circle cx="${20-(i*4)+k*8}" cy="35" r="2.2" fill="${c}"/>`).join('')}</svg>`;
+const XPT=['Promeneur','Randonneur','Voyageur','Explorateur','Aventurier','Baroudeur','Pionnier','Grand explorateur','Légende des atlas','Maître du globe'];
+const lvl=xp=>{let n=1,need=100,acc=0;while(xp>=acc+need){acc+=need;n++;need=Math.round(need*1.25)}return{n,into:xp-acc,need}};
+const xpTitle=n=>XPT[Math.min(n-1,XPT.length-1)];
+
+/* ---------- niveaux de difficulté des notions (1 connu → 4 pointu) ---------- */
+const T1='fr de it es pt gb ie be nl ch at dk no se fi gr pl ru ua tr us ca mx br ar cl pe co ve cu cn jp kr in pk id th vn ph au nz eg ma dz tn za ng ke et sa ir iq il sn ci cm cd mg'.split(' ');
+const T2='lu is hr hu cz sk ro bg rs ba si al mk me ee lv lt by md xk ge am az kz uz af np bd lk mm kh la my mn kp tw jo lb sy ye om ae qa kw ly sd ss ml ne td mr gh bf bj tg ao zm zw mz na bw tz ug rw so ec bo py uy pa cr gt hn sv ni do ht jm bs pg fj bz gy sr ps'.split(' ');
+const T4='mt ad mc sm li va mv sg bh mu km sc cv st bb lc gd vc ag dm kn ws to ki fm mh pw nr tv bn tl'.split(' ');
+const ctier=c=>T1.includes(c)?1:T2.includes(c)?2:T4.includes(c)?4:3;
+const SEAT1=['Méditerranée','Mer Noire','Mer Caspienne','Mer Rouge','Mer Baltique','Mer du Nord','Manche','Mer des Caraïbes','Golfe du Mexique','Golfe de Gascogne'],SEAT4=['Mer d\'Arafura','Mer d\'Andaman','Mer de Ross','Mer de Weddell','Mer des Sargasses','Mer Tyrrhénienne','Golfe d\'Alaska','Mer des Philippines'];
+SEAS.forEach((x,i)=>x.tier=SEAT1.includes(x.n)?1:SEAT4.includes(x.n)?4:i<24?2:3);
+const RVT={1:'Nil Amazone Mississippi Seine Loire Rhône Rhin Danube Yangzi_Jiang Gange',2:'Volga Congo Mékong Niger Tamise Garonne Pô Saint-Laurent Colorado Euphrate Tigre Fleuve_Jaune Zambèze',4:'Mackenzie Amour Ob'};
+RIVERS.forEach(x=>{x.tier=3;for(const t in RVT)if(RVT[t].split(' ').map(s=>s.replace(/_/g,' ')).includes(x.n))x.tier=+t});
+OCEANS.forEach(x=>x.tier=1);
+
+/* ---------- icônes ---------- */
 const ICON={
  flag:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h2v20H5z"/><path d="M8 3h11l-2.5 4.5L19 12H8z"/></svg>',
  cap:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>',
  pays:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
  ocean:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 8c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0M2 13c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0M2 18c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0"/></svg>',
  mer:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 2v13H4zM13 5l7 10h-7z"/><path d="M2 17h20l-3 4H5z"/></svg>',
- fleuve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 2c6 3-4 7 2 10s-4 7 4 10M14 2c4 2-1 5 3 8"/></svg>'
+ fleuve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 2c6 3-4 7 2 10s-4 7 4 10M14 2c4 2-1 5 3 8"/></svg>',
+ reg:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4l7-2 3 4-2 5-6 1-3-4zM13 12l6-3 3 5-3 6-6-1zM3 14l7-1 2 6-4 3-5-3z"/></svg>',
+ dep:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="currentColor"/><text x="12" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="#0000" stroke="none" style="fill:var(--c,#000)">45</text></svg>',
+ pref:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l10 5v2H2V7zM4 10h3v8H4zM10.5 10h3v8h-3zM17 10h3v8h-3zM2 19h20v3H2z"/></svg>',
+ sp:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l8 4v2H4V7zM6 10h2.5v6H6zM10.8 10h2.5v6h-2.5zM15.5 10H18v6h-2.5zM4 17h16v3H4z" opacity=".85"/></svg>',
+ ville:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 21V10l5-3v14zM8 21V4l7 3v14zM16 21V11l6 2v8z"/></svg>',
+ eau:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 4c5 1 2 6 7 7s1 6 6 7 4 2 5 2"/></svg>',
+ mont:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21L9 6l4 7 3-4 7 12z"/><path d="M9 6l2 4-2-1-2 1z" fill="#fff"/></svg>',
+ cote:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 2h4l1 4h-6zM9 7h6l1 10H8z"/><path d="M1 19c3-2 5-2 8 0s5 2 8 0 4-2 6 0v3H1z"/></svg>',
+ mix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg>',
+ frmix:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 1l3 3 4-1 1 4 3 2-2 4 1 5-4 1-2 4-4-2-4 1-1-4-4-2 2-4-2-4 4-2 1-4z"/></svg>'
 };
-const MODES=[
- {id:'flag',t:'Drapeaux',d:'197 drapeaux à reconnaître',c:'#ff6447'},
- {id:'cap',t:'Capitales',d:'Du pays à la capitale et retour',c:'#e0a21a'},
- {id:'pays',t:'Pays',d:'Repère-les sur le globe',c:'#1fae6b'},
- {id:'ocean',t:'Océans',d:'Les 5 océans de la planète',c:'#2b6fd6'},
- {id:'mer',t:'Mers',d:'35 mers et golfes',c:'#0d9aa6'},
- {id:'fleuve',t:'Fleuves',d:'34 grands fleuves tracés',c:'#7a5af0'}
-];
-const TITLES=['Mousse','Matelot','Explorateur','Navigateur','Cartographe','Capitaine','Commandant','Amiral','Grand Amiral','Légende des atlas'];
-const lvl=xp=>{let n=1,need=100,acc=0;while(xp>=acc+need){acc+=need;n++;need=Math.round(need*1.25)}return{n,into:xp-acc,need}};
-const INT=[0,1,2,4,8,16];
-const GOAL=60;
+ICON.dep='<svg viewBox="0 0 24 24"><rect x="1.5" y="4" width="21" height="16" rx="3.5" fill="currentColor"/><text x="12" y="16.3" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" font-weight="800" fill="#ffffff">45</text></svg>';
 
-function items(m){
- const inC=x=>(G&&G.seed?ALLC:S.cont).includes(x.ct);
- if(m==='flag')return C.filter(c=>FL[c.c]&&inC(c));
- if(m==='cap')return C.filter(inC);
- if(m==='pays')return C.filter(c=>c.num&&FEAT[c.num]&&inC(c));
- if(m==='ocean')return OCEANS;
- if(m==='mer')return SEAS;
- const r=RIVERS.filter(inC);return r.length>=4?r:RIVERS;
-}
-const bx=(m,id)=>(S.box[m]||{})[id]||null;
-function setBox(m,id,ok){
- S.box[m]=S.box[m]||{};const o=S.box[m][id]||{b:0,d:0};
- o.b=ok?Math.min(5,o.b+1):0;o.d=dayNum()+INT[o.b];S.box[m][id]=o;
-}
-function mastery(m){const all=m==='flag'?C.filter(c=>FL[c.c]):m==='cap'?C:m==='pays'?C.filter(c=>c.num&&FEAT[c.num]):m==='ocean'?OCEANS:m==='mer'?SEAS:RIVERS;if(!all.length)return 0;return all.filter(x=>(bx(m,x.id||x.c)||{}).b>=3).length/all.length}
+/* ---------- modes ---------- */
+const MODES={
+ flag:{u:'w',t:'Drapeaux',d:'197 drapeaux',c:'#ff6447',cont:1,all:()=>C.filter(c=>FL[c.c]),grp:x=>x.ct},
+ cap:{u:'w',t:'Capitales',d:'Du pays à la capitale et retour',c:'#e0a21a',cont:1,all:()=>C,grp:x=>x.ct},
+ pays:{u:'w',t:'Pays',d:'Repère-les sur le globe',c:'#1fae6b',cont:1,all:()=>C.filter(c=>c.num&&FEAT[c.num]),grp:x=>x.ct},
+ ocean:{u:'w',t:'Océans',d:'Les 5 océans',c:'#2b6fd6',all:()=>OCEANS},
+ mer:{u:'w',t:'Mers',d:'35 mers et golfes',c:'#0d9aa6',all:()=>SEAS,grp:x=>x.o},
+ fleuve:{u:'w',t:'Fleuves',d:'34 grands fleuves tracés',c:'#7a5af0',cont:1,all:()=>RIVERS,grp:x=>x.ct},
+ 'fr-reg':{u:'f',ic:'reg',t:'Régions',d:'18 régions et leurs chefs-lieux',c:'#1d6fd8',all:()=>FR.regions},
+ 'fr-dep':{u:'f',ic:'dep',t:'Départements',d:'101 noms, numéros et contours',c:'#e0a21a',all:()=>FR.deps,grp:x=>x.r},
+ 'fr-pref':{u:'f',ic:'pref',t:'Préfectures',d:'Une par département',c:'#ff6447',all:()=>FR.deps,grp:x=>x.r},
+ 'fr-sp':{u:'f',ic:'sp',t:'Sous-préfectures',d:'233 villes à situer',c:'#c0392b',all:()=>FR.sp,grp:x=>x.r},
+ 'fr-ville':{u:'f',ic:'ville',t:'Villes',d:'Les 110 plus peuplées sur la carte',c:'#1fae6b',all:()=>FR.cities,grp:x=>x.r},
+ 'fr-eau':{u:'f',ic:'eau',t:'Fleuves et rivières',d:'27 cours d\'eau tracés',c:'#2b6fd6',all:()=>FR.rivers,grp:x=>x.t},
+ 'fr-mont':{u:'f',ic:'mont',t:'Montagnes',d:'Massifs, sommets et grands sites',c:'#6b5a4a',all:()=>FR.mount,grp:x=>x.t,same:1},
+ 'fr-cote':{u:'f',ic:'cote',t:'Mers, côtes et lacs',d:'Îles, baies, lacs, caps',c:'#0d9aa6',all:()=>FR.coast,grp:x=>x.t,same:1}
+};
+const MNAME=Object.fromEntries(Object.entries(MODES).map(([k,v])=>[k,v.t]));MNAME.mix='Tour du monde';MNAME.frmix='Tour de France';
+const icoOf=m=>ICON[(MODES[m]||{}).ic||m]||ICON.mix;
 const idOf=x=>x.id||x.c;
 
+function rank(m){if(G&&G.seed)return G.diff;if(!S.auto)return S.diff;return S.rk[m]||0}
+function items(m,rk){
+ const M=MODES[m];rk=rk??rank(m);
+ let all=M.all();if(M.cont){const cs=G&&G.seed?ALLC:S.cont;const f=all.filter(x=>cs.includes(x.ct));if(f.length>=6)all=f}
+ let t=rk+1,pool=all.filter(x=>(x.tier||1)<=t);
+ while(pool.length<8&&t<4){t++;pool=all.filter(x=>(x.tier||1)<=t)}
+ return pool;
+}
+const bx=(m,id)=>(S.box[m]||{})[id]||null;
+const INT=[0,1,2,4,8,16];
+function setBox(m,id,ok){S.box[m]=S.box[m]||{};const o=S.box[m][id]||{b:0,d:0};o.b=ok?Math.min(5,o.b+1):0;o.d=dayNum()+INT[o.b];S.box[m][id]=o}
+function mastery(m){const all=MODES[m].all();if(!all.length)return 0;return all.filter(x=>(bx(m,idOf(x))||{}).b>=3).length/all.length}
+
 function pickSession(m,n){
- const all=items(m),d=dayNum();
- const due=[],seen=[],fresh=[];
+ const all=items(m),d=dayNum(),due=[],seen=[],fresh=[];
  for(const x of all){const o=bx(m,idOf(x));if(!o)fresh.push(x);else if(o.d<=d)due.push(x);else seen.push(x)}
  due.sort((a,b)=>bx(m,idOf(a)).b-bx(m,idOf(b)).b);
  const out=due.slice(0,n-3);
- const nNew=Math.min(m==='ocean'?5:4,n-out.length);
- out.push(...shuf(fresh).slice(0,nNew));
- const pool=shuf(seen.concat(due.slice(n-3)));
- while(out.length<n&&pool.length)out.push(pool.pop());
- const rest=shuf(fresh.slice());while(out.length<n&&rest.length){const x=rest.pop();if(!out.includes(x))out.push(x)}
- if(m==='ocean')while(out.length<n)out.push(rnd(all));
+ out.push(...shuf(fresh).slice(0,Math.min(m==='ocean'?5:4,n-out.length)));
+ const pool=shuf(seen.concat(due.slice(n-3)));while(out.length<n&&pool.length)out.push(pool.pop());
+ const rest=shuf(fresh);while(out.length<n&&rest.length){const x=rest.pop();if(!out.includes(x))out.push(x)}
+ while(out.length<n)out.push(rnd(all));
  return shuf(out).slice(0,n);
 }
 
-const DF=()=>G&&G.seed?G.diff:S.diff;
-const nCh=()=>[3,4,6][DF()];
-function distract(m,x,key){
- let pool=items(m).filter(y=>y!==x);
- const same=pool.filter(y=>y.ct&&y.ct===x.ct);
- if(m==='mer'&&DF()>0){const so=SEAS.filter(y=>y!==x&&y.o===x.o);if(so.length>=nCh()-1)pool=so}
- else if(DF()===2&&same.length>=nCh()-1)pool=same;
- else if(DF()===1&&same.length>=2)pool=shuf(same).slice(0,2).concat(shuf(pool).slice(0,4));
+const nCh=m=>[3,4,6,6][rank(m)];
+function distract(m,x,key,filt){
+ const M=MODES[m],rk=rank(m),n=nCh(m)-1;
+ let pool=items(m).filter(y=>y!==x&&(!filt||filt(y)));
+ if(pool.length<n+2)pool=M.all().filter(y=>y!==x&&(!filt||filt(y)));
+ if(M.grp){const same=pool.filter(y=>M.grp(y)===M.grp(x));
+  if((rk>=2||M.same)&&same.length>=n)pool=same;
+  else if(rk===1&&same.length>=2)pool=shuf(same).slice(0,2).concat(shuf(pool))}
  const out=[],seen=new Set([key(x)]);
- for(const y of shuf(pool)){const k=key(y);if(!seen.has(k)){seen.add(k);out.push(y)}if(out.length>=nCh()-1)break}
+ for(const y of (rk===1&&M.grp?pool:shuf(pool))){const k=key(y);if(!seen.has(k)){seen.add(k);out.push(y)}if(out.length>=n)break}
  return out;
 }
-const flagURL=c=>FL[c]?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FL[c]):'';
 
-function build(m,x){
- const id=idOf(x),b=(bx(m,id)||{b:0}).b,inv=G&&G.seed?R()<.35:(b>=2&&R()<.5);
- let q,vis,ans,ch,fact,label=x.n;
- if(m==='flag'){
-  fact=`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`;
-  if(inv){q='Quel est le drapeau de ce pays ?';vis={t:'word',h:esc(x.n),s:CONT[x.ct]};ans=x.c;ch=[x,...distract(m,x,y=>y.c)].map(y=>({k:y.c,img:flagURL(y.c)}))}
-  else{q='À quel pays appartient ce drapeau ?';vis={t:'flag',c:x.c};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}))}
- }else if(m==='cap'){
-  fact=`${x.cap} est la capitale de ${x.n}.${x.note?' '+x.note:''}`;label=`${x.n} → ${x.cap}`;
-  if(inv){q='De quel pays est-ce la capitale ?';vis={t:'word',h:esc(x.cap),s:'capitale'};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}))}
-  else{q='Quelle est sa capitale ?';vis={t:'word',h:esc(x.n),s:CONT[x.ct],img:flagURL(x.c)};ans=x.cap;ch=[x,...distract(m,x,y=>y.cap)].map(y=>({k:y.cap}))}
- }else if(m==='pays'){
-  q='Quel est ce pays ?';vis={t:'globe',country:x.num};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}));fact=`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`;
- }else if(m==='ocean'){
-  const p=rnd(x.pts);q='Quel océan est marqué ?';vis={t:'globe',pt:p,r:62};ans=x.id;
-  ch=shuf(OCEANS).filter(o=>o!==x).slice(0,Math.min(nCh(),5)-1).concat([x]).map(o=>({k:o.id}));fact=x.f;label=x.n;
- }else if(m==='mer'){
-  q='Quelle étendue d\'eau est marquée ?';vis={t:'globe',pt:x.p,r:24};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}));fact=x.f+(x.o!=='—'?` (océan ${x.o})`:'');
- }else{
-  fact=`${x.f} ${x.len.toLocaleString('fr-FR')} km · se jette dans ${x.mouth} · ${x.cs}.`;
-  if(inv){q=`Quel fleuve se jette dans ${x.mouth} ?`;vis={t:'word',h:esc(x.cs.split(', ').slice(-1)[0]),s:'il termine sa course dans ce pays'};
-   const ds=distract(m,x,y=>y.n).filter(y=>y.mouth!==x.mouth);ans=x.n;ch=[x,...ds].map(y=>({k:y.n}))}
-  else{q='Quel est ce fleuve ?';vis={t:'globe',line:x.line};ans=x.n;ch=[x,...distract(m,x,y=>y.n)].map(y=>({k:y.n}))}
- }
- return{m,x,id,q,vis,ans,ch:shuf(ch),fact,label};
+/* ---------- drapeaux dessinés dans la page ---------- */
+let FLN=0;
+function flagHTML(c,cls){const s=FL[c];if(!s)return `<span class="fl43 ${cls||''}"></span>`;const p='f'+(++FLN)+'_';
+ const svg=s.replace(/\sid="([^"]+)"/g,` id="${p}$1"`).replace(/url\(#([^)]+)\)/g,`url(#${p}$1)`).replace(/href="#([^"]+)"/g,`href="#${p}$1"`).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" aria-hidden="true" ');
+ return `<span class="fl43 ${cls||''}">${svg}</span>`}
+
+/* ---------- construction d'une question ---------- */
+function build(m,x,o){
+ o=o||{};const id=idOf(x),b=(bx(m,id)||{b:0}).b,rk=rank(m);
+ const inv=o.noInv?false:G&&G.seed?R()<.4:(b>=2||rk>=2)&&R()<.5;
+ const Q={m,x,id,label:x.n,rk};
+ const T=(q,vis,ans,ch,fact,more)=>Object.assign(Q,{q,vis,ans,ch:shuf(ch),fact},more||{});
+ const opt=(arr,k)=>arr.map(y=>({k:k(y)}));
+ if(m==='flag'){const fact=`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`;
+  if(inv)return T('Quel est le drapeau de ce pays ?',{t:'word',h:esc(x.n),s:CONT[x.ct]},x.c,[x,...distract(m,x,y=>y.c)].map(y=>({k:y.c,flag:y.c})),fact,{ansLabel:x.n});
+  return T('À quel pays appartient ce drapeau ?',{t:'flag',c:x.c},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact)}
+ if(m==='cap'){const fact=`${x.cap} est la capitale de ${x.n}.${x.note?' '+x.note:''}`;Q.label=`${x.n} → ${x.cap}`;
+  if(inv)return T('De quel pays est-ce la capitale ?',{t:'word',h:esc(x.cap),s:'capitale'},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact);
+  return T('Quelle est sa capitale ?',{t:'word',h:esc(x.n),s:CONT[x.ct],flag:x.c},x.cap,opt([x,...distract(m,x,y=>y.cap)],y=>y.cap),fact)}
+ if(m==='pays')return T('Quel est ce pays ?',{t:'globe',country:x.num},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`);
+ if(m==='ocean'){const p=rnd(x.pts);return T('Quel océan est marqué ?',{t:'globe',pt:p,r:62},x.id,shuf(OCEANS).filter(y=>y!==x).slice(0,Math.min(nCh(m),5)-1).concat([x]).map(y=>({k:y.id})),x.f,{label:x.n})}
+ if(m==='mer')return T('Quelle étendue d\'eau est marquée ?',{t:'globe',pt:x.p,r:24},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),x.f+(x.o!=='—'?` (océan ${x.o})`:''));
+ if(m==='fleuve'){const fact=`${x.f} ${nf(x.len)} km · se jette dans ${x.mouth} · ${x.cs}.`;
+  if(inv)return T(`Quel fleuve se jette dans ${x.mouth} ?`,{t:'word',h:esc(x.cs.split(', ').slice(-1)[0]),s:'il termine sa course dans ce pays'},x.n,opt([x,...distract(m,x,y=>y.n,y=>y.mouth!==x.mouth)],y=>y.n),fact);
+  return T('Quel est ce fleuve ?',{t:'globe',line:x.line},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact)}
+ /* France */
+ if(m==='fr-reg'){const nd=FR.deps.filter(d=>d.r===x.c).length,fact=`${x.n} : chef-lieu ${x.cl}, ${nd} département${nd>1?'s':''}.`;
+  if(inv)return T('Quel est le chef-lieu de cette région ?',{t:'fr',reg:x.c,cap:x.n},x.cl,opt([x,...distract(m,x,y=>y.cl)],y=>y.cl),fact);
+  return T('Quelle est cette région ?',{t:'fr',reg:x.c},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact)}
+ if(m==='fr-dep'){const fact=`${x.c} · ${x.n} · préfecture ${x.pref} · ${x.rn}.`;Q.label=`${x.c} · ${x.n}`;
+  const v=inv?(rk>=2&&R()<.5?'num':'byNum'):'map';
+  if(v==='byNum')return T(`Quel département porte le numéro ${x.c} ?`,{t:'fr',dep:x.c,hideUntil:1,word:x.c},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact);
+  if(v==='num')return T(`Quel est le numéro de ce département : ${x.n} ?`,{t:'fr',dep:x.c,hideUntil:1,word:x.n},x.c,opt([x,...distract(m,x,y=>y.c)],y=>y.c),fact,{short:1});
+  return T('Quel est ce département ?',{t:'fr',dep:x.c},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact)}
+ if(m==='fr-pref'){const fact=`${x.pref} est la préfecture de ${x.n} (${x.c}), en ${x.rn}.`;Q.label=`${x.n} → ${x.pref}`;
+  const map=rk<=1;
+  if(inv)return T('De quel département est-ce la préfecture ?',map?{t:'fr',pt:x.pp,cap:x.pref}:{t:'word',h:esc(x.pref),s:'préfecture'},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact,{after:{dep:x.c,pt:x.pp}});
+  return T('Quelle est sa préfecture ?',map?{t:'fr',dep:x.c,cap:`${x.n} (${x.c})`}:{t:'word',h:esc(x.n),s:`département ${x.c}`},x.pref,opt([x,...distract(m,x,y=>y.pref)],y=>y.pref),fact,{after:{dep:x.c,pt:x.pp}})}
+ if(m==='fr-sp'){const fact=`${x.n} est une sous-préfecture de ${x.dn} (${x.d}).`;Q.label=`${x.n} → ${x.dn}`;
+  const ds=FR.deps.find(d=>d.c===x.d),dd=distract('fr-pref',ds,y=>y.n);
+  if(inv&&rk>=2){const others=distract(m,x,y=>y.n,y=>y.d!==x.d);return T(`Laquelle est une sous-préfecture de ${x.dn} ?`,{t:'word',h:esc(x.dn),s:`département ${x.d}`},x.n,opt([x,...others],y=>y.n),fact,{after:{dep:x.d,pt:x.p}})}
+  return T(`Dans quel département se trouve la sous-préfecture ${x.n} ?`,rk<=1?{t:'fr',pt:x.p,cap:x.n}:{t:'word',h:esc(x.n),s:'sous-préfecture'},x.dn,[{k:x.dn},...dd.map(y=>({k:y.n}))].slice(0,nCh(m)),fact,{after:{dep:x.d,pt:x.p}})}
+ if(m==='fr-ville'){const fact=`${x.n} : ${nf(x.pop)} habitants, ${x.dn} (${x.d}).`;
+  if(inv){const ds=FR.deps.find(d=>d.c===x.d);return T(`Dans quel département se trouve ${x.n} ?`,{t:'word',h:esc(x.n),s:`${nf(x.pop)} habitants`},x.dn,[{k:x.dn},...distract('fr-pref',ds,y=>y.n).map(y=>({k:y.n}))].slice(0,nCh(m)),fact,{after:{dep:x.d,pt:x.p}})}
+  return T('Quelle est cette ville ?',{t:'fr',pt:x.p},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact)}
+ if(m==='fr-eau'){const fact=`${x.f} ${nf(x.len)} km, se jette dans ${x.mouth}.`;
+  if(inv)return T(`Quel cours d'eau se jette dans ${x.mouth} ?`,{t:'word',h:esc(x.mouth),s:'embouchure'},x.n,opt([x,...distract(m,x,y=>y.n,y=>y.mouth!==x.mouth)],y=>y.n),fact,{after:{line:x.line}});
+  return T(`Quel est ${x.t==='fleuve'?'ce fleuve':'cette rivière'} ?`,{t:'fr',line:x.line},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact)}
+ if(m==='fr-mont'){const lab={massif:'Quel est ce massif ?',sommet:'Quel est ce sommet ?',site:'Quel est ce site naturel ?'}[x.t];
+  return T(lab,{t:'fr',pt:x.p,zone:x.t==='massif'},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),x.f)}
+ if(m==='fr-cote'){const lab={mer:'Quelle mer ou quel golfe est marqué ?',lac:'Quel est ce lac ?',côte:'Quel est ce lieu du littoral ?',île:'Quelle est cette île ?'}[x.t]||'Quel est ce lieu ?';
+  return T(lab,{t:'fr',pt:x.p},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),x.f)}
 }
+
+/* ---------- saisie libre ---------- */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\(.*?\)/g,'').replace(/\b(saint|sainte)\b/g,'st').replace(/^(le|la|les|l|ocean|mer|lac|ile|golfe)\s+/,'').replace(/[^a-z0-9]/g,'');
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function typedOK(inp,ans){const a=norm(inp),b=norm(ans);if(!a)return false;if(a===b)return true;const raw=String(ans).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');if(a===raw)return true;const tol=b.length>=9?2:b.length>=5?1:0;return lev(a,b)<=tol}
 
 /* ---------- globe ---------- */
 function Globe(svg,size){
@@ -510,126 +609,206 @@ function Globe(svg,size){
  const ring=g.append('path').attr('fill','rgba(255,100,71,.25)').attr('stroke','#ff6447').attr('stroke-width',3);
  const dot=g.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',2.5);
  const gr=d3.geoGraticule10();
- let rot=[-10,-25,0],k=1,cur={},timer=null,spin=null,borders=null,landAll=null;
+ let rot=[-10,-25,0],k=1,cur={},timer=null,spin=null,landAll=null;
  function draw(){
   proj.rotate(rot).scale(base*k);
-  sph.attr('d',path({type:'Sphere'}));grat.attr('d',path(gr));
-  land.attr('d',landAll?path(landAll):null);
+  sph.attr('d',path({type:'Sphere'}));grat.attr('d',path(gr));land.attr('d',landAll?path(landAll):null);
   hl.attr('d',cur.f?path(cur.f):null);
-  const ls=cur.line?{type:'LineString',coordinates:cur.line}:null;
-  glow.attr('d',ls?path(ls):null);line.attr('d',ls?path(ls):null);
+  const ls=cur.line?{type:'LineString',coordinates:cur.line}:null;glow.attr('d',ls?path(ls):null);line.attr('d',ls?path(ls):null);
   if(cur.pt){const t=(Date.now()%1600)/1600;ring.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*(.5+t*.8))())).attr('opacity',1-t);dot.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*.28)()))}
   else{ring.attr('d',null);dot.attr('d',null)}
  }
- function setWorld(){landAll=WORLD;draw()}
+ function stop(){if(timer){timer.stop();timer=null}if(spin){spin.stop();spin=null}}
  function go(o){
   if(spin){spin.stop();spin=null}
   cur={f:o.f||null,line:o.line||null,pt:o.pt||null,pr:Math.max(1.2,(o.r||20)/9)};
-  let c=o.center,r=o.r||30;
-  const tr=[-c[0],-c[1],0];while(tr[0]-rot[0]>180)tr[0]-=360;while(tr[0]-rot[0]<-180)tr[0]+=360;
+  const c=o.center,r=o.r||30,tr=[-c[0],-c[1],0];
+  while(tr[0]-rot[0]>180)tr[0]-=360;while(tr[0]-rot[0]<-180)tr[0]+=360;
   const tk=Math.max(1,(W*.4)/(base*Math.sin(Math.min(r,89)*Math.PI/180)));
   const ir=d3.interpolate(rot,tr),ik=d3.interpolate(k,tk);
-  if(timer)timer.stop();
-  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(timer)timer.stop();const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   timer=d3.timer(e=>{const t=reduce?1:Math.min(1,e/900),s=d3.easeCubicInOut(t);rot=ir(s);k=ik(s);draw();if(t>=1&&!cur.pt){timer.stop();timer=null}});
  }
- function stop(){if(timer){timer.stop();timer=null}if(spin){spin.stop();spin=null}}
- function idle(){cur={};if(timer){timer.stop();timer=null}k=1;if(spin)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw();return}spin=d3.timer(e=>{rot=[rot[0]+.15,-18,0];draw()})}
+ function idle(){cur={};if(timer){timer.stop();timer=null}k=1;if(spin)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw();return}spin=d3.timer(()=>{rot=[rot[0]+.15,-18,0];draw()})}
  draw();
- return{go,idle,setWorld,draw,stop};
+ return{go,idle,setWorld(){landAll=WORLD;draw()},draw,stop};
 }
-function bigPoly(f){
- if(f.geometry.type!=='MultiPolygon')return f;
- let best=null,ba=-1;for(const p of f.geometry.coordinates){const ff={type:'Polygon',coordinates:p},a=d3.geoArea(ff);if(a>ba){ba=a;best=ff}}return best;
+function bigPoly(f){if(f.geometry.type!=='MultiPolygon')return f;let best=null,ba=-1;for(const p of f.geometry.coordinates){const ff={type:'Polygon',coordinates:p},a=d3.geoArea(ff);if(a>ba){ba=a;best=ff}}return best}
+function globeFor(gl,v){
+ if(v.country){const f=FEAT[v.country],bp=bigPoly(f),a=d3.geoArea(bp),ang=Math.sqrt(a/Math.PI)*180/Math.PI;gl.go({f,center:d3.geoCentroid(bp),r:Math.max(9,Math.min(70,ang*2.6))})}
+ else if(v.line){const ls={type:'LineString',coordinates:v.line},c=d3.geoCentroid(ls),r=Math.max(...v.line.map(p=>d3.geoDistance(c,p)))*180/Math.PI;gl.go({line:v.line,center:c,r:Math.max(10,r*1.5)})}
+ else gl.go({pt:v.pt,center:v.pt,r:v.r});
 }
 
-/* ---------- sound ---------- */
+/* ---------- carte de France ---------- */
+const DOMS=['971','972','973','974','976'],DOMN={'971':'Guadeloupe','972':'Martinique','973':'Guyane','974':'La Réunion','976':'Mayotte'};
+function FMap(svg,W,H){
+ const g=d3.select(svg).attr('viewBox',`0 0 ${W} ${H}`);g.html('');
+ const metro=FRD_all().filter(f=>f.id.length<3);
+ const pm=d3.geoConicConformal().parallels([44,49]).rotate([-3,0]).fitExtent([[W*.2,10],[W-10,H-10]],{type:'FeatureCollection',features:metro});
+ const pathM=d3.geoPath(pm);
+ const bw=W*.16,bh=(H-20-4*6)/5,ins={};
+ DOMS.forEach((c,i)=>{const f=FRD[c],x=6,y=10+i*(bh+6);const p=d3.geoMercator().fitExtent([[x+5,y+14],[x+bw-5,y+bh-4]],f);ins[c]={p,path:d3.geoPath(p),box:[x,y,bw,bh],b:d3.geoBounds(f)}});
+ const projFor=pt=>{for(const c of DOMS){const b=ins[c].b;if(pt[0]>=b[0][0]-1&&pt[0]<=b[1][0]+1&&pt[1]>=b[0][1]-1&&pt[1]<=b[1][1]+1)return ins[c].p}return pm};
+ const pathFor=f=>{const c=f.id||'';return ins[c]?ins[c].path:pathM};
+ const root=g.append('g');
+ const NS='vector-effect:non-scaling-stroke';
+ if(WORLD)root.append('path').attr('d',pathM({type:'FeatureCollection',features:WORLD.features.filter(f=>f.id!=='250')})).attr('fill','rgba(242,212,155,.38)').attr('stroke','rgba(201,159,90,.6)').attr('stroke-width',.6).attr('style',NS);
+ const ib=root.append('g');
+ DOMS.forEach(c=>{const [x,y,w,h]=ins[c].box;ib.append('rect').attr('x',x).attr('y',y).attr('width',w).attr('height',h).attr('rx',8).attr('fill','rgba(255,255,255,.08)').attr('stroke','rgba(255,255,255,.35)').attr('style',NS);ib.append('text').attr('x',x+5).attr('y',y+11).attr('fill','rgba(255,255,255,.75)').attr('font-size',8.5).attr('font-family','Nunito').attr('font-weight',800).text(DOMN[c])});
+ const deps=root.append('g');
+ for(const f of FRD_all())deps.append('path').attr('d',pathFor(f)(f)).attr('fill','#f2d49b').attr('stroke','#c99f5a').attr('stroke-width',.6).attr('style',NS);
+ root.append('path').attr('d',pathM(FRMESH)).attr('fill','none').attr('stroke','#8a6a3a').attr('stroke-width',1.5).attr('style',NS);
+ const hl=root.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',1.6).attr('style',NS);
+ const zone=root.append('circle').attr('fill','rgba(255,100,71,.28)').attr('stroke','#ff6447').attr('stroke-width',2).attr('stroke-dasharray','5 4').attr('style',NS);
+ const glow=root.append('path').attr('fill','none').attr('stroke','#9ff3ff').attr('stroke-width',8).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.55).attr('style',NS);
+ const line=root.append('path').attr('fill','none').attr('stroke','#1b55d8').attr('stroke-width',3.5).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('style',NS);
+ const ring=root.append('circle').attr('fill','none').attr('stroke','#ff6447').attr('stroke-width',2.5).attr('style',NS);
+ const dot=root.append('circle').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',2).attr('style',NS);
+ let K=1;
+ function clear(){hl.attr('d',null);line.attr('d',null);glow.attr('d',null);ring.attr('r',0);dot.attr('r',0);zone.attr('r',0);ring.selectAll('animate').remove()}
+ function go(o){
+  clear();let box=null;
+  const grow=(b,p)=>{const bb=p;return b?[[Math.min(b[0][0],bb[0][0]),Math.min(b[0][1],bb[0][1])],[Math.max(b[1][0],bb[1][0]),Math.max(b[1][1],bb[1][1])]]:bb};
+  if(o.f){const pth=pathFor(o.f);hl.attr('d',pth(o.f));box=grow(box,pth.bounds(o.f))}
+  if(o.line){const ls={type:'LineString',coordinates:o.line};line.attr('d',pathM(ls));glow.attr('d',pathM(ls));box=grow(box,pathM.bounds(ls))}
+  let P=null;
+  if(o.pt){P=projFor(o.pt)(o.pt);box=grow(box,[[P[0]-1,P[1]-1],[P[0]+1,P[1]+1]])}
+  const ctx=o.ctx??.42;
+  let k=1,tx=0,ty=0;
+  if(box&&!o.whole){let [[x0,y0],[x1,y1]]=box;const cx=(x0+x1)/2,cy=(y0+y1)/2;const w=Math.max(x1-x0,W*ctx),h=Math.max(y1-y0,H*ctx);k=Math.max(1,Math.min(7,.86*W/w,.86*H/h));tx=W/2-k*cx;ty=H/2-k*cy;
+   tx=Math.min(0,Math.max(W-W*k,tx));ty=Math.min(0,Math.max(H-H*k,ty))}
+  K=k;
+  if(P){dot.attr('cx',P[0]).attr('cy',P[1]).attr('r',5.5/k);ring.attr('cx',P[0]).attr('cy',P[1]).attr('r',6/k);
+   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){ring.append('animate').attr('attributeName','r').attr('values',`${6/k};${18/k}`).attr('dur','1.6s').attr('repeatCount','indefinite');ring.append('animate').attr('attributeName','opacity').attr('values','1;0').attr('dur','1.6s').attr('repeatCount','indefinite')}
+   if(o.zone)zone.attr('cx',P[0]).attr('cy',P[1]).attr('r',26)}
+  const tf=`translate(${tx},${ty}) scale(${k})`;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)root.attr('transform',tf);else root.transition().duration(750).ease(d3.easeCubicInOut).attr('transform',tf);
+ }
+ function show(v){
+  if(v.reg)go({f:FRG[v.reg],ctx:.55,pt:v.pt});
+  else if(v.dep)go({f:v.hideUntil?null:FRD[v.dep],whole:!!v.hideUntil,ctx:.4,pt:v.pt});
+  else if(v.line)go({line:v.line,ctx:.3});
+  else if(v.pt)go({pt:v.pt,zone:v.zone,ctx:v.zone?.6:.5});
+  else go({whole:1});
+ }
+ return{go,show,clear};
+}
+const FRD_all=()=>Object.values(FRD);
+
+/* ---------- son ---------- */
 let AC=null;
 function beep(ok){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.currentTime;(ok?[660,880]:[220,170]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,n+i*.09);g.gain.exponentialRampToValueAtTime(.12,n+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,n+i*.09+.2);o.connect(g).connect(AC.destination);o.start(n+i*.09);o.stop(n+i*.09+.22)})}catch(e){}}
 
-/* ---------- home ---------- */
+/* ---------- accueil ---------- */
+const GOAL=60;
 function ringSVG(p,c){const r=19,L=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="23" cy="23" r="${r}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${L*p} ${L}" transform="rotate(-90 23 23)"/><text x="23" y="27" text-anchor="middle">${Math.round(p*100)}%</text></svg>`}
+const ready=()=>WORLD&&FR&&Object.keys(FL).length;
 function renderHome(){
  const d=today();if(S.day!==d){S.day=d;S.dayXp=0}
  const L=lvl(S.xp);
- $('lvlNum').textContent=L.n;$('lvlName').textContent=TITLES[Math.min(L.n-1,TITLES.length-1)];
+ $('lvlNum').textContent=L.n;$('lvlName').textContent=xpTitle(L.n);
  $('xpFill').style.width=(L.into/L.need*100)+'%';$('xpTxt').textContent=`${L.into} / ${L.need} XP`;
  $('goalTxt').textContent=`Objectif du jour ${Math.min(S.dayXp,GOAL)}/${GOAL}`;
  const yd=dayNum();$('streak').textContent=(S.last>=yd-1)?S.streak:0;$('xpTot').textContent=S.xp;
- $('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" style="--c:${m.c}"><span class="ico">${ICON[m.id]}</span><span><h3>${m.t}</h3><p>${m.d}</p></span>${ringSVG(WORLD?mastery(m.id):0,m.c)}</button>`).join('');
+ $('uW').setAttribute('aria-pressed',S.uni==='w');$('uF').setAttribute('aria-pressed',S.uni==='f');
+ $('secT').textContent=S.uni==='w'?'Choisis ton exploration':'J\'explore la France';
+ $('contBox').classList.toggle('hide',S.uni!=='w');
+ $('modes').innerHTML=Object.entries(MODES).filter(([k,M])=>M.u===S.uni).map(([k,M])=>{const r=rank(k);return `<button class="mode" data-m="${k}" style="--c:${M.c}"><span class="ico">${icoOf(k)}</span><span><h3>${M.t}</h3><p>${M.d}</p><span class="rk">${RANKS[r].n}</span></span>${ringSVG(FR&&WORLD?mastery(k):0,M.c)}</button>`}).join('');
  $('conts').innerHTML=Object.entries(CONT).map(([k,v])=>`<button class="opt" data-c="${k}" aria-pressed="${S.cont.includes(k)}">${v}</button>`).join('');
+ $('ranks').innerHTML=`<button class="rkb" data-r="auto" aria-pressed="${S.auto}">${rankIcon(1,'#0d7a83')}<span><b>Cap automatique</b><small>Ton rang monte ou descend selon tes résultats, mode par mode</small></span></button>`+RANKS.map((r,i)=>`<button class="rkb" data-r="${i}" aria-pressed="${!S.auto&&S.diff===i}">${rankIcon(i,r.c)}<span><b>${r.n}</b><small>${r.d}</small></span></button>`).join('');
+ $('diffs').innerHTML=`<button class="opt" id="snd" aria-pressed="${!!S.snd}">Son ${S.snd?'activé':'coupé'}</button>`;
  renderSocial();
- $('diffs').innerHTML=['Facile · 3 choix','Normal · 4 choix','Expert · 6 choix, même région'].map((t,i)=>`<button class="opt" data-d="${i}" aria-pressed="${S.diff===i}">${t}</button>`).join('')+`<button class="opt" id="snd" aria-pressed="${!!S.snd}">Son ${S.snd?'activé':'coupé'}</button>`;
 }
-$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b||!WORLD)return;if(b.dataset.m==='flag'&&!Object.keys(FL).length){$('load').textContent='Les drapeaux arrivent, encore un instant…';return}openPick(b.dataset.m)});
+$('uW').onclick=()=>{S.uni='w';save();renderHome()};$('uF').onclick=()=>{S.uni='f';save();renderHome()};
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;if(!ready())return toast('Chargement des cartes, encore un instant…');openPick(b.dataset.m)});
 $('conts').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;if(S.cont.includes(k)){if(S.cont.length>1)S.cont=S.cont.filter(x=>x!==k)}else S.cont.push(k);save();renderHome()});
-$('diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='snd')S.snd=S.snd?0:1;else S.diff=+b.dataset.d;save();renderHome()});
+$('ranks').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;if(b.dataset.r==='auto')S.auto=true;else{S.auto=false;S.diff=+b.dataset.r}save();renderHome()});
+$('diffs').addEventListener('click',e=>{if(e.target.id==='snd'){S.snd=S.snd?0:1;save();renderHome()}});
 
 let MODE=null;
-function openPick(m){MODE=m;const M=MODES.find(x=>x.id===m);$('pickT').innerHTML=`<span class="ico" style="--c:${M.c};background:${M.c}">${ICON[m]}</span>${M.t}`;
- const all=items(m),d=dayNum();const due=all.filter(x=>{const o=bx(m,idOf(x));return o&&o.d<=d}).length,nw=all.filter(x=>!bx(m,idOf(x))).length;
- $('pickP').textContent=`${due} notion${due>1?'s':''} à réviser aujourd'hui · ${nw} jamais vue${nw>1?'s':''} · ${Math.round(mastery(m)*100)} % maîtrisé`;
+function openPick(m){MODE=m;const M=MODES[m];$('pickT').innerHTML=`<span class="ico" style="background:${M.c}">${icoOf(m)}</span>${M.t}`;
+ const all=items(m),d=dayNum(),due=all.filter(x=>{const o=bx(m,idOf(x));return o&&o.d<=d}).length,nw=all.filter(x=>!bx(m,idOf(x))).length;
+ $('pickP').textContent=`Rang ${RANKS[rank(m)].n} · ${due} à réviser · ${nw} jamais vue${nw>1?'s':''} · ${Math.round(mastery(m)*100)} % maîtrisé`;
  $('pick').classList.remove('hide');$('pick').querySelector('.pri').focus()}
 $('pickX').onclick=()=>$('pick').classList.add('hide');
 $('pick').addEventListener('click',e=>{if(e.target.id==='pick')$('pick').classList.add('hide');const b=e.target.closest('[data-k]');if(!b)return;$('pick').classList.add('hide');const k=b.dataset.k;if(k==='learn')startLearn(MODE);else startGame(MODE,k==='chrono')});
 
-function show(id){['home','game','learn','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('top').classList.toggle('hide',id!=='home');window.scrollTo(0,0);GG&&GG.stop();LN&&LN.gl&&LN.gl.stop();if(id==='home'){renderHome();HG&&HG.idle()}else HG&&HG.stop()}
+function show(id){['home','game','learn','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('top').classList.toggle('hide',id!=='home');window.scrollTo(0,0);GG&&GG.stop();LN&&LN.gl&&LN.gl.stop&&LN.gl.stop();if(id==='home'){renderHome();HG&&HG.idle()}else HG&&HG.stop()}
 
-/* ---------- game ---------- */
-let G=null,GG=null,HG=null;
+/* ---------- partie ---------- */
+let G=null,GG=null,HG=null,FM=null;
 function addXp(n){S.xp+=n;const d=today();if(S.day!==d){S.day=d;S.dayXp=0}S.dayXp+=n;const yd=dayNum();if(S.last!==yd){S.streak=(S.last===yd-1)?S.streak+1:1;S.last=yd}}
 function startGame(m,chrono,opt){
- const n=10;opt=opt||{};G={m,chrono,seed:opt.seed||0,diff:opt.diff??S.diff,kind:opt.kind||'',opp:opt.opp||null,res:[],t0:Date.now(),queue:[],total:n,done:0,ok:0,combo:0,best:0,xp:0,miss:[],t:60,lock:false};
+ const n=10;opt=opt||{};G={m,chrono,seed:opt.seed||0,diff:opt.diff??0,kind:opt.kind||'',opp:opt.opp||null,res:[],t0:Date.now(),queue:[],total:n,done:0,ok:0,combo:0,best:0,xp:0,miss:[],t:60,lock:false};
  if(G.seed){R=mulberry(G.seed);G.queue=seededQueue(m).map(q=>({q,re:0}));R=Math.random}
  else if(!chrono)G.queue=pickSession(m,n).map(x=>({x,re:0}));
- S.cnt.modes[m]=1;
- if(chrono){G.queue=shuf(items(m)).map(x=>({x,re:0}));G.total=0}
+ else G.queue=shuf(items(m)).map(x=>({x,re:0}));
+ if(chrono)G.total=0;
+ if(MODES[m])S.cnt.modes[m]=1;
  show('game');$('tm').classList.toggle('hide',!chrono);$('pf').parentElement.classList.toggle('hide',chrono);
  if(chrono){clearInterval(G.iv);G.iv=setInterval(()=>{G.t--;$('tm').textContent=G.t+' s';if(G.t<=0){clearInterval(G.iv);finish()}},1000);$('tm').textContent='60 s'}
  next();
 }
+function showVis(Q){
+ const v=Q.vis,gs=$('gglobe'),fm=$('fmap'),vs=$('vis'),cc=$('capc');
+ gs.classList.toggle('hide',v.t!=='globe');fm.classList.toggle('hide',v.t!=='fr');cc.classList.add('hide');vs.innerHTML='';
+ if(v.t==='globe')globeFor(GG,v);
+ else if(v.t==='fr'){FM.show(v);const cap=v.cap||v.word;if(cap){$('capT').textContent=cap;cc.classList.remove('hide')}}
+ else vs.innerHTML=v.t==='flag'?flagHTML(v.c,'flagbig'):`<div class="word">${v.flag?flagHTML(v.flag):''}<span>${v.h}</span><small>${esc(v.s||'')}</small></div>`;
+}
 function next(){
  $('fb').classList.add('hide');
  if(!G.queue.length){if(G.chrono)G.queue=shuf(items(G.m)).map(x=>({x,re:0}));else return finish()}
- const it=G.queue.shift();G.cur=it.q||build(G.m,it.x);G.cur.re=it.re;G.lock=false;
- const Q=G.cur,v=Q.vis;
- $('qt').textContent=Q.q;
- const gs=$('gglobe'),vs=$('vis');
- if(v.t==='globe'){gs.classList.remove('hide');vs.innerHTML='';
-  if(v.country){const f=FEAT[v.country],bp=bigPoly(f),a=d3.geoArea(bp),ang=Math.sqrt(a/Math.PI)*180/Math.PI;GG.go({f,center:d3.geoCentroid(bp),r:Math.max(9,Math.min(70,ang*2.6))})}
-  else if(v.line){const ls={type:'LineString',coordinates:v.line};const c=d3.geoCentroid(ls),r=Math.max(...v.line.map(p=>d3.geoDistance(c,p)))*180/Math.PI;GG.go({line:v.line,center:c,r:Math.max(10,r*1.5)})}
-  else GG.go({pt:v.pt,center:v.pt,r:v.r});
- }else{gs.classList.add('hide');
-  vs.innerHTML=v.t==='flag'?`<img class="flagbig" alt="Drapeau à identifier" src="${flagURL(v.c)}">`:`<div class="word">${v.img?`<img alt="" src="${v.img}">`:''}<span>${v.h}</span><small>${esc(v.s||'')}</small></div>`}
- $('ch').innerHTML=Q.ch.map((c,i)=>c.img?`<button class="c fl" data-i="${i}" aria-label="Drapeau ${i+1}"><img alt="" src="${c.img}"></button>`:`<button class="c" data-i="${i}">${esc(c.k)}</button>`).join('');
- $('ch').style.gridTemplateColumns=Q.ch.length===3&&!Q.ch[0].img?'1fr':'';
- const p=G.chrono?0:Math.min(1,G.done/G.total);$('pf').style.width=(p*100)+'%';
+ const it=G.queue.shift();G.cur=it.q||build(G.m,it.x);G.cur.re=it.re;G.lock=false;G.joker=false;
+ const Q=G.cur;$('qt').textContent=Q.q;showVis(Q);
+ const typed=Q.rk===3&&!G.chrono&&!Q.ch.some(c=>c.flag);
+ if(typed)$('ch').innerHTML=`<form class="typ" id="typF" autocomplete="off"><input id="typI" placeholder="Ta réponse" aria-label="Ta réponse" enterkeyhint="done"><div class="row"><button class="tv" type="submit">Valider</button><button class="tj" type="button" id="joker">Joker : 4 choix</button></div></form>`;
+ else renderChoices(Q);
+ $('ch').style.gridTemplateColumns=typed?'1fr':Q.ch.length===3&&!Q.ch[0].flag||Q.short&&false?'1fr':'';
+ if(typed)setTimeout(()=>{const i=$('typI');i&&i.focus({preventScroll:true})},350);
+ $('pf').style.width=(G.chrono?0:Math.min(1,G.done/G.total)*100)+'%';
  $('combo').textContent=G.combo>=2?'×'+G.combo:'';
 }
+function renderChoices(Q,lim){const ch=lim?shuf(Q.ch.filter(c=>c.k===Q.ans).concat(shuf(Q.ch.filter(c=>c.k!==Q.ans)).slice(0,lim-1))):Q.ch;Q.shown=ch;
+ $('ch').innerHTML=ch.map((c,i)=>c.flag?`<button class="c fl" data-i="${i}" aria-label="Drapeau ${i+1}">${flagHTML(c.flag)}</button>`:`<button class="c" data-i="${i}">${esc(c.k)}</button>`).join('');
+ $('ch').style.gridTemplateColumns=ch.length===3&&!ch[0].flag?'1fr':''}
+$('ch').addEventListener('submit',e=>{e.preventDefault();if(G.lock)return;const v=$('typI').value;if(!v.trim())return;answer(typedOK(v,G.cur.ans),null,v)});
 $('ch').addEventListener('click',e=>{
- const b=e.target.closest('.c');if(!b||G.lock)return;G.lock=true;
- const Q=G.cur,c=Q.ch[+b.dataset.i],ok=c.k===Q.ans;
- [...$('ch').children].forEach((el,i)=>{if(Q.ch[i].k===Q.ans)el.classList.add('ok');else if(el!==b)el.classList.add('dim')});
- if(!ok)b.classList.add('bad');
+ if(e.target.id==='joker'){G.joker=true;renderChoices(G.cur,4);return}
+ const b=e.target.closest('.c');if(!b||G.lock)return;const Q=G.cur;answer((Q.shown||Q.ch)[+b.dataset.i].k===Q.ans,b);
+});
+function answer(ok,b,typed){
+ G.lock=true;const Q=G.cur;
+ if(b){const sh=Q.shown||Q.ch;[...$('ch').children].forEach((el,i)=>{if(sh[i].k===Q.ans)el.classList.add('ok');else if(el!==b)el.classList.add('dim')});if(!ok)b.classList.add('bad')}
+ else{const i=$('typI');if(i){i.disabled=true;i.style.borderColor=ok?'var(--ok)':'var(--bad)'}}
  beep(ok);
  if(!Q.re||!ok)setBox(Q.m,Q.id,ok);
- if(ok){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);const x=(G.chrono?5:10)+2*Math.min(G.combo-1,5);G.xp+=x;addXp(x);
+ if(!G.seed&&!G.chrono&&MODES[G.m]){const a=S.acc[G.m]=S.acc[G.m]||[];a.push(ok?1:0);if(a.length>20)a.shift()}
+ if(ok){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);let x=Math.round(((G.chrono?5:10)*[1,1.2,1.5,2][Q.rk]+2*Math.min(G.combo-1,5))*(G.joker?.5:1));G.xp+=x;addXp(x);
   const p=document.createElement('div');p.className='pop';p.textContent='+'+x;$('stage').appendChild(p);setTimeout(()=>p.remove(),900)}
  else{G.combo=0;if(!G.miss.includes(Q))G.miss.push(Q);if(G.chrono)G.t=Math.max(0,G.t-3);else if(Q.re<1&&!G.seed){G.queue.splice(Math.min(3,G.queue.length),0,{x:Q.x,re:1});G.total++}}
- G.res.push(ok);
- G.done++;
- save();
+ G.res.push(ok);G.done++;save();
+ if(Q.after){if(Q.vis.t!=='fr'){$('vis').innerHTML='';$('gglobe').classList.add('hide');$('fmap').classList.remove('hide');$('capc').classList.add('hide')}FM.show(Q.after)}
+ if(Q.vis.t==='fr'&&Q.vis.hideUntil)FM.show({dep:Q.vis.dep});
+ const A=Q.ansLabel||Q.ans;
  $('fb').className=ok?'ok':'bad';
- $('fbT').textContent=ok?['Exact !','Bien vu !','Parfait !','Bonne escale !'][Math.random()*4|0]:`Raté : c'était ${Q.m==='flag'&&Q.vis.t==='word'?Q.x.n:Q.ans}`;
- $('fbP').textContent=Q.fact;
- $('fb').classList.remove('hide');
- $('combo').textContent=G.combo>=2?'×'+G.combo:'';
- $('pf').style.width=(G.chrono?0:Math.min(1,G.done/G.total)*100)+'%';
- if(ok){clearTimeout(G.to);G.to=setTimeout(()=>{if(!$('game').classList.contains('hide')&&G.lock)next()},G.chrono?700:1600)}
+ $('fbT').textContent=ok?(typed&&norm(typed)!==norm(A)?`Accepté : ${A}`:['Exact !','Bien vu !','Parfait !','Bonne escale !','Cap tenu !'][Math.random()*5|0]):`Raté : c'était ${A}`;
+ $('fbP').textContent=Q.fact;$('fb').classList.remove('hide');
+ $('combo').textContent=G.combo>=2?'×'+G.combo:'';$('pf').style.width=(G.chrono?0:Math.min(1,G.done/G.total)*100)+'%';
+ if(ok){clearTimeout(G.to);G.to=setTimeout(()=>{if(!$('game').classList.contains('hide')&&G.lock)next()},G.chrono?700:1700)}
  $('next').focus({preventScroll:true});
-});
+}
 $('next').onclick=()=>{clearTimeout(G.to);next()};
 $('quit').onclick=()=>{clearInterval(G&&G.iv);clearTimeout(G&&G.to);show('home')};
+function promotion(){
+ if(!S.auto||G.seed||G.chrono||!MODES[G.m])return '';
+ const a=S.acc[G.m]||[],r=S.rk[G.m]||0;if(a.length<12)return '';
+ const mean=a.reduce((x,y)=>x+y,0)/a.length;
+ if(mean>=.85&&r<3){S.rk[G.m]=r+1;S.acc[G.m]=[];S.cnt.promo++;addXp(50);setTimeout(()=>toast(`Promotion : ${RANKS[r+1].n} en ${MODES[G.m].t} (+50 XP)`,rankIcon(r+1,RANKS[r+1].c)),400);return `Promotion ! Tu passes ${RANKS[r+1].n} en ${MODES[G.m].t} : questions plus pointues dès la prochaine partie.`}
+ if(mean<.45&&r>0){S.rk[G.m]=r-1;S.acc[G.m]=[];return `Ton cap repasse ${RANKS[r-1].n} en ${MODES[G.m].t} pour consolider les bases.`}
+ return '';
+}
 function finish(){
  clearInterval(G.iv);clearTimeout(G.to);
  const asked=G.done,rate=asked?G.ok/asked:0,st=G.chrono?(G.ok>=15?3:G.ok>=9?2:G.ok>=4?1:0):(rate>=.95?3:rate>=.8?2:rate>=.6?1:0);
@@ -637,10 +816,11 @@ function finish(){
  G.time=Math.round((Date.now()-G.t0)/1000);
  S.cnt.games++;if(st===3&&!G.chrono)S.cnt.perfect++;S.cnt.combo=Math.max(S.cnt.combo,G.best);if(G.chrono)S.cnt.chrono=Math.max(S.cnt.chrono,G.ok);
  if(G.seed)seededEnd();
+ const pr=promotion();
  save();show('end');
  $('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<st?'on':''}"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>`).join('');
  $('eT').textContent=G.chrono?`${G.ok} en 60 secondes`:['Cap maintenu','Belle traversée','Excellente navigation','Sans faute !'][st];
- $('eP').textContent=G.chrono?'Bat ton record en reprenant ce défi demain.':st===3?'Bonus de 20 XP pour le sans-faute.':`Les ${G.miss.length} notion${G.miss.length>1?'s':''} manquée${G.miss.length>1?'s':''} reviendront dès ta prochaine partie.`;
+ $('eP').textContent=pr||(G.chrono?'Bats ton record en reprenant ce défi demain.':st===3?'Bonus de 20 XP pour le sans-faute.':`Les ${G.miss.length} notion${G.miss.length>1?'s':''} manquée${G.miss.length>1?'s':''} reviendront dès ta prochaine partie.`);
  $('kS').textContent=G.chrono?G.ok:`${G.ok}/${asked}`;$('kX').textContent='+'+G.xp;$('kC').textContent='×'+G.best;
  $('rev').classList.toggle('hide',!G.miss.length);
  $('revL').innerHTML=G.miss.slice(0,8).map(q=>`<li><b>${esc(q.label)}</b> — ${esc(q.fact)}</li>`).join('');
@@ -649,64 +829,58 @@ function finish(){
 $('again').onclick=()=>{if(G.kind==='defi')startGame(G.m,false,{seed:newSeed(),diff:G.diff,kind:'defi'});else startGame(G.m,G.chrono)};
 $('home2').onclick=()=>show('home');
 
-/* ---------- learn ---------- */
+/* ---------- cartes mémoire ---------- */
 let LN=null;
-function cardFaces(m,x){
- if(m==='flag')return[`<img alt="Drapeau" src="${flagURL(x.c)}"><p>Quel pays ?</p>`,`<img alt="" src="${flagURL(x.c)}" style="width:120px"><h3>${esc(x.n)}</h3><p>Capitale : ${esc(x.cap)} · ${CONT[x.ct]}</p>`];
- if(m==='cap')return[`<img alt="" src="${flagURL(x.c)}" style="width:120px"><h3>${esc(x.n)}</h3><p>Quelle capitale ?</p>`,`<h3>${esc(x.cap)}</h3><p>${esc(x.n)}${x.note?'<br><br>'+esc(x.note):''}</p>`];
- if(m==='pays')return[`<h3>${esc(x.n)}</h3><p>Visualise-le : quels voisins, quelle mer ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:220px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>Capitale : ${esc(x.cap)}</p>`];
- if(m==='ocean')return[`<h3>${esc(x.n)}</h3><p>Où se trouve-t-il ? Qu'a-t-il de particulier ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:200px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>${esc(x.f)}</p>`];
- if(m==='mer')return[`<h3>${esc(x.n)}</h3><p>Où est-elle ? Quel océan ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:200px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>${esc(x.f)}</p>`];
- return[`<h3>${esc(x.n)}</h3><p>Où coule-t-il ? Dans quoi se jette-t-il ?</p>`,`<svg class="lg" viewBox="0 0 260 260" style="width:200px;border-radius:16px"></svg><h3>${esc(x.n)}</h3><p>${x.len.toLocaleString('fr-FR')} km · se jette dans ${esc(x.mouth)}<br>${esc(x.cs)}</p>`];
-}
 function startLearn(m){
  const all=items(m);const list=all.slice().sort((a,b)=>((bx(m,idOf(a))||{b:-1}).b)-((bx(m,idOf(b))||{b:-1}).b)||Math.random()-.5).slice(0,12);
- LN&&LN.gl&&LN.gl.stop();LN={m,list:shuf(list),i:0,known:0,again:new Set()};show('learn');lshow();
+ LN&&LN.gl&&LN.gl.stop&&LN.gl.stop();LN={m,list:shuf(list),i:0,known:0,again:new Set()};show('learn');lshow();
 }
 function lshow(){
- if(LN.i>=LN.list.length){addXp(LN.known*3);save();G={m:LN.m,chrono:false,done:LN.list.length,ok:LN.known,best:0,xp:LN.known*3,miss:[]};
-  show('end');$('vs').classList.add('hide');$('again').classList.remove('hide');$('again').querySelector('b').textContent='Rejouer';$('shareResT').textContent='Partager mon résultat';checkBadges();$('stars').innerHTML='';$('eT').textContent='Paquet terminé';$('eP').textContent=`${LN.known} sur ${LN.list.length-LN.again.size} connues. Enchaîne avec une partie pour vérifier en conditions réelles.`;$('kS').textContent=`${LN.known}/${LN.list.length-LN.again.size}`;$('kX').textContent='+'+LN.known*3;$('kC').textContent='—';$('rev').classList.add('hide');return}
- const x=LN.list[LN.i],[f,b]=cardFaces(LN.m,x);
- $('lcard').classList.remove('flip');$('lfront').innerHTML=f;$('lback').innerHTML=b;
+ if(LN.i>=LN.list.length){const u=LN.list.length-LN.again.size;addXp(LN.known*3);save();G={m:LN.m,chrono:false,done:u,ok:LN.known,best:0,xp:LN.known*3,miss:[],res:[]};
+  show('end');$('vs').classList.add('hide');$('again').classList.remove('hide');$('again').querySelector('b').textContent='Rejouer';$('shareResT').textContent='Partager mon résultat';checkBadges();
+  $('stars').innerHTML='';$('eT').textContent='Paquet terminé';$('eP').textContent=`${LN.known} sur ${u} connues. Enchaîne avec une partie pour vérifier en conditions réelles.`;$('kS').textContent=`${LN.known}/${u}`;$('kX').textContent='+'+LN.known*3;$('kC').textContent='—';$('rev').classList.add('hide');return}
+ const x=LN.list[LN.i],Q=build(LN.m,x,{noInv:true}),v=Q.vis;
+ let front='';
+ if(v.t==='flag')front=flagHTML(v.c);
+ else if(v.t==='word')front=`${v.flag?flagHTML(v.flag)+'':''}<h3>${v.h}</h3>`;
+ else front=`<svg class="lg" viewBox="0 0 ${v.t==='fr'?'440 400':'260 260'}"></svg>${v.cap?`<h3 style="font-size:22px">${esc(v.cap)}</h3>`:''}`;
+ $('lcard').classList.remove('flip');
+ $('lfront').innerHTML=front+`<p>${esc(Q.q)}</p>`;
+ $('lback').innerHTML=`<h3>${esc(Q.ansLabel||Q.ans)}</h3><p>${esc(Q.fact)}</p>`;
  $('lFlip').classList.remove('hide');$('lrow').classList.add('hide');
  $('lpf').style.width=(LN.i/LN.list.length*100)+'%';$('lcount').textContent=`${LN.i+1}/${LN.list.length}`;
- const s=$('lback').querySelector('.lg');
- if(LN.gl){LN.gl.stop();LN.gl=null}
- if(s){const gl=Globe(s,260);gl.setWorld();
-  if(LN.m==='pays'){const f2=FEAT[x.num],bp=bigPoly(f2);gl.go({f:f2,center:d3.geoCentroid(bp),r:Math.max(9,Math.min(70,Math.sqrt(d3.geoArea(bp)/Math.PI)*180/Math.PI*2.6))})}
-  else if(LN.m==='ocean'){gl.go({pt:x.pts[0],center:x.pts[0],r:62})}
-  else if(LN.m==='mer'){gl.go({pt:x.p,center:x.p,r:24})}
-  else{const ls={type:'LineString',coordinates:x.line},c=d3.geoCentroid(ls);gl.go({line:x.line,center:c,r:Math.max(10,Math.max(...x.line.map(p=>d3.geoDistance(c,p)))*180/Math.PI*1.5)})}
-  LN.gl=gl}
+ if(LN.gl&&LN.gl.stop){LN.gl.stop()}LN.gl=null;
+ const s=$('lfront').querySelector('.lg');
+ if(s&&v.t==='globe'){const gl=Globe(s,260);gl.setWorld();globeFor(gl,v);LN.gl=gl}
+ if(s&&v.t==='fr'){const fm=FMap(s,440,400);fm.show(v.hideUntil?{dep:v.dep}:v);LN.gl=fm}
 }
 $('lFlip').onclick=()=>{$('lcard').classList.add('flip');$('lFlip').classList.add('hide');$('lrow').classList.remove('hide')};
 $('lcard').onclick=()=>{if(!$('lcard').classList.contains('flip'))$('lFlip').onclick()};
 $('lYes').onclick=()=>{setBox(LN.m,idOf(LN.list[LN.i]),true);LN.known++;LN.i++;save();lshow()};
 $('lNo').onclick=()=>{const x=LN.list[LN.i];setBox(LN.m,idOf(x),false);if(!LN.again.has(x)){LN.again.add(x);LN.list.push(x)}LN.i++;save();lshow()};
 $('lquit').onclick=()=>show('home');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pick').classList.contains('hide'))$('pick').classList.add('hide');}
- if(!$('game').classList.contains('hide')&&!G.lock&&/^[1-6]$/.test(e.key)){const b=$('ch').children[+e.key-1];b&&b.click()}
- if(!$('game').classList.contains('hide')&&G.lock&&e.key==='Enter'){e.preventDefault();$('next').click()}});
-
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')document.querySelectorAll('.sheet:not(.hide)').forEach(s=>s.classList.add('hide'));
+ if(!$('game').classList.contains('hide')&&G&&!G.lock&&/^[1-6]$/.test(e.key)&&!$('typI')){const b=$('ch').children[+e.key-1];b&&b.click()}
+ if(!$('game').classList.contains('hide')&&G&&G.lock&&e.key==='Enter'){e.preventDefault();$('next').click()}});
 /* ---------- social : défis, défi du jour, partage, trophées ---------- */
 const BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://renanmoreau2-create.github.io/orbalia/';
-const MNAME={flag:'Drapeaux',cap:'Capitales',pays:'Pays',ocean:'Océans',mer:'Mers',fleuve:'Fleuves',mix:'Tour du monde'};
-const DNAME=['facile','normal','expert'];
+const DNAME=RANKS.map(r=>r.n);
 const DAY0=Math.floor((Date.UTC(2026,11,14))/864e5);
 const dayIdx=()=>dayNum()-DAY0+1;
 const hashStr=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0||1};
 const newSeed=()=>(Math.random()*4294967295>>>0)||7;
-const flagsReady=()=>Object.keys(FL).length>0;
+const flagsReady=()=>!!ready();
 function seededQueue(m){
  const out=[],used=new Set();
- const ms=m==='mix'?shuf(['flag','flag','cap','cap','pays','pays','mer','fleuve','ocean','mer']):Array(10).fill(m);
+ const ms=m==='mix'?shuf(['flag','cap','pays','mer','fleuve','fr-dep','fr-pref','fr-reg','fr-ville','ocean']):m==='frmix'?shuf(['fr-reg','fr-dep','fr-dep','fr-pref','fr-pref','fr-sp','fr-ville','fr-eau','fr-mont','fr-cote']):Array(10).fill(m);
  for(const mm of ms){const all=items(mm);let x,k=0;do{x=rnd(all);k++}while(used.has(mm+idOf(x))&&mm!=='ocean'&&k<50);used.add(mm+idOf(x));out.push(build(mm,x))}
  return out;
 }
 const toHex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const fromHex=h=>new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))));
 const defiURL=o=>BASE+'#defi-'+toHex([o.m,o.d,o.s,o.sc,o.t,(o.n||'').slice(0,16)].join('|'));
-function readDefi(h){try{const [m,d,s,sc,t,...n]=fromHex(h).split('|');if(!MNAME[m])return null;return{m,d:Math.max(0,Math.min(2,+d|0)),s:+s>>>0,sc:+sc|0,t:+t|0,n:n.join('|').slice(0,16)||'Un ami'}}catch(e){return null}}
+function readDefi(h){try{const [m,d,s,sc,t,...n]=fromHex(h).split('|');if(!MNAME[m])return null;return{m,d:Math.max(0,Math.min(3,+d|0)),s:+s>>>0,sc:+sc|0,t:+t|0,n:n.join('|').slice(0,16)||'Un ami'}}catch(e){return null}}
 const grid=r=>r.map(x=>x?'🟩':'🟥').join('');
 const fmtT=t=>t>=60?`${Math.floor(t/60)} min ${String(t%60).padStart(2,'0')}`:`${t} s`;
 const beats=(a,at,b,bt)=>a>b||(a===b&&at<bt);
@@ -739,19 +913,20 @@ function resultShare(){
  if(G.kind==='defi'){S.cnt.sent++;save();const u=defiURL({m:G.m,d:G.diff,s:G.seed,sc:G.ok,t:G.time,n:name});
   const txt=G.opp?`J'ai relevé le défi de ${G.opp.n} sur Orbalia (${MNAME[G.m]}) : ${G.ok}/10 en ${fmtT(G.time)} contre ${G.opp.sc}/10.\n${grid(G.res)}\nMêmes questions pour toi :`:`${name} te défie sur Orbalia (${MNAME[G.m]}, ${DNAME[G.diff]}) : ${G.ok}/10 en ${fmtT(G.time)}.\n${grid(G.res)}\nTu auras exactement les mêmes questions. Fais mieux :`;
   return{title:G.opp?'Renvoyer le défi':'Envoyer le défi',text:txt,url:u,card:{top:`Défi de ${name} · ${MNAME[G.m]}`,sc:G.ok,res:G.res,t:G.time,cta:'Mêmes questions pour toi'}}}
- const L=lvl(S.xp);
- return{title:'Partager mon résultat',text:G.chrono?`${G.ok} bonnes réponses en 60 secondes sur Orbalia (${MNAME[G.m]}). Qui fait mieux ?`:`${G.ok}/${G.done} en ${MNAME[G.m]} sur Orbalia. Niveau ${L.n}, ${TITLES[Math.min(L.n-1,TITLES.length-1)]}. Essaie de me battre :`,url:BASE,card:{top:`${MNAME[G.m]}${G.chrono?' · chrono':''}`,sc:G.ok,of:G.chrono?0:G.done,res:G.res,t:0,cta:'Découvre le monde'}};
+ const L=lvl(S.xp),rk=MODES[G.m]?RANKS[rank(G.m)].n:'';
+ return{title:'Partager mon résultat',text:G.chrono?`${G.ok} bonnes réponses en 60 secondes sur Orbalia (${MNAME[G.m]}). Qui fait mieux ?`:`${G.ok}/${G.done} en ${MNAME[G.m]} sur Orbalia, rang ${rk}. Niveau ${L.n}, ${xpTitle(L.n)}. Essaie de me battre :`,url:BASE,card:{top:`${MNAME[G.m]}${G.chrono?' · chrono':''}`,sc:G.ok,of:G.chrono?0:G.done,res:G.res,t:0,cta:'Découvre le monde'}};
 }
 $('shareRes').onclick=()=>{checkBadges();openShare(resultShare())};
+$('qrRes').onclick=()=>{checkBadges();openShare(resultShare(),true)};
+$('topShare').onclick=()=>openShare(appShare(),true);
+const appShare=()=>({title:'Partager Orbalia',text:'Je joue à Orbalia pour découvrir le monde et la France : drapeaux, capitales, départements, préfectures, fleuves… Viens me battre :',url:BASE});
 
 /* carte image */
 function makeCard(c){
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
  x.fillStyle='#0d7a83';x.fillRect(0,0,1080,1350);
  const g=x.createRadialGradient(780,360,40,860,420,520);g.addColorStop(0,'#3fc6c9');g.addColorStop(.6,'#0d7a83');g.addColorStop(1,'#073f47');
- x.fillStyle=g;x.beginPath();x.arc(860,420,420,0,7);x.fill();
- if(WORLD){const pr=d3.geoOrthographic().rotate([-15,-25]).translate([860,420]).scale(420).clipAngle(90),pa=d3.geoPath(pr,x);x.beginPath();pa(WORLD);x.fillStyle='#f2d49b';x.fill();x.lineWidth=1.5;x.strokeStyle='#c99f5a';x.stroke()}
- x.beginPath();x.arc(860,420,420,0,7);x.lineWidth=18;x.strokeStyle='#f2d49b';x.stroke();
+ x.fillStyle=g;x.beginPath();x.arc(860,420,420,0,7);x.fill();x.lineWidth=18;x.strokeStyle='#f2d49b';x.stroke();
  x.fillStyle='#fff';x.font='700 96px Fredoka, sans-serif';x.fillText('Orbalia',80,170);
  x.fillStyle='#f2d49b';x.font='600 46px Fredoka, sans-serif';x.fillText('Découvre le monde.',84,240);
  x.fillStyle='#fff';x.font='800 44px Nunito, sans-serif';
@@ -761,12 +936,12 @@ function makeCard(c){
  const r=(c.res||[]).slice(0,20),sz=r.length>10?60:76,gap=12;
  r.forEach((ok,i)=>{const row=Math.floor(i/10),col=i%10;x.fillStyle=ok?'#1fae6b':'#ff6447';const X=84+col*(sz+gap),Y=900+row*(sz+gap);x.beginPath();x.roundRect?x.roundRect(X,Y,sz,sz,14):x.rect(X,Y,sz,sz);x.fill()});
  x.fillStyle='#ff6447';x.beginPath();x.roundRect?x.roundRect(80,1130,920,120,60):x.rect(80,1130,920,120);x.fill();
- x.fillStyle='#fff';x.textAlign='center';let fs=50;const ct='Relève le défi · '+c.cta;do{x.font=`800 ${fs}px Nunito, sans-serif`;fs-=2}while(x.measureText(ct).width>860&&fs>26);x.fillText(ct,540,1206);
+ x.fillStyle='#fff';x.font='800 50px Nunito, sans-serif';x.textAlign='center';x.fillText(c.cta+' · Relève le défi',540,1206);
  x.font='700 34px Nunito, sans-serif';x.globalAlpha=.85;x.fillText(BASE.replace(/^https?:\/\//,'').replace(/\/$/,''),540,1300);
  return cv;
 }
 let SH=null;
-function openShare(o){
+function openShare(o,qrFirst){
  SH=o;$('shT').textContent=o.title||'Partager';$('shP').textContent=o.text.split('\n')[0];
  const full=o.text+'\n'+o.url,e=encodeURIComponent;
  const L=[['WhatsApp',`https://wa.me/?text=${e(full)}`],['Telegram',`https://t.me/share/url?url=${e(o.url)}&text=${e(o.text)}`],['X',`https://twitter.com/intent/tweet?text=${e(o.text)}&url=${e(o.url)}`],['Facebook',`https://www.facebook.com/sharer/sharer.php?u=${e(o.url)}`],['SMS',`sms:?&body=${e(full)}`],['E-mail',`mailto:?subject=${e('Orbalia, relève le défi')}&body=${e(full)}`]];
@@ -775,12 +950,18 @@ function openShare(o){
  $('shNative').classList.toggle('hide',!navigator.share);
  const img=$('shImg');img.classList.add('hide');$('shImgTip').classList.add('hide');SH.blob=null;
  if(o.card){(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{const cv=makeCard(o.card);cv.toBlob(b=>{if(!b)return;SH.blob=b;if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=img.src=URL.createObjectURL(b);img.classList.remove('hide');$('shImgTip').classList.remove('hide')},'image/png')})}
+ $('qrBox').classList.toggle('big',!!qrFirst);$('qrWhat').textContent=/#defi-/.test(o.url)?'les mêmes questions que toi':/#jour/.test(o.url)?'le défi du jour':'le jeu';drawQR(o.url);
  $('shSheet').classList.remove('hide');
 }
+let QRL=null;
+function drawQR(u){const go=()=>{try{new QRious({element:$('qrC'),value:u,size:440,level:'M',foreground:'#13292d',background:'#ffffff',padding:16})}catch(e){$('qrBox').classList.add('hide')}};
+ if(window.QRious)return go();
+ if(!QRL){QRL=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+ QRL.then(go).catch(()=>$('qrBox').classList.add('hide'))}
 $('shNative').onclick=async()=>{const o=SH;try{const f=o.blob?new File([o.blob],'orbalia.png',{type:'image/png'}):null;
  if(f&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:o.text+'\n'+o.url});else await navigator.share({title:'Orbalia',text:o.text,url:o.url})}catch(e){}};
 $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(SH.text+'\n'+SH.url);$('shCopyT').textContent='Copié !'}catch(e){const r=document.createRange();r.selectNodeContents($('shUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('shCopyT').textContent='Sélectionne le lien ci-dessous'}};
-$('shareApp').onclick=()=>openShare({title:'Partager Orbalia',text:'Je joue à Orbalia, un jeu pour découvrir le monde : drapeaux, capitales, pays, mers et fleuves. Viens me battre :',url:BASE});
+$('shareApp').onclick=()=>openShare(appShare(),true);
 
 /* sheets génériques */
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-close]'))sh.classList.add('hide')}));
@@ -793,11 +974,12 @@ $('nameBtn').onclick=()=>askName();
 
 /* défi entre amis */
 $('duelBtn').onclick=()=>{if(!flagsReady())return toast('Les drapeaux arrivent, encore un instant…');
- const go=()=>{$('dlModes').innerHTML=['mix',...MODES.map(m=>m.id)].map(m=>`<button class="big${m==='mix'?' pri':''}" data-dm="${m}">${m==='mix'?ICON.pays.replace('<svg','<svg style="color:#fff"'):ICON[m]}<span><b>${MNAME[m]}</b><small>${m==='mix'?'Un peu de tout : le plus équitable':'Difficulté '+DNAME[S.diff]}</small></span></button>`).join('');$('dlSheet').classList.remove('hide')};
+ const dr=S.auto?Math.max(0,...Object.values(S.rk),0):S.diff;
+ const go=()=>{const list=['mix','frmix',...Object.keys(MODES).filter(k=>MODES[k].u===S.uni)];$('dlModes').innerHTML=`<p style="margin:0 0 4px">Rang du défi : <b>${RANKS[dr].n}</b> (modifiable dans Niveau d'expédition).</p>`+list.map((m,i)=>`<button class="big${i<2?' pri':''}" data-dm="${m}">${icoOf(m)}<span><b>${MNAME[m]}</b><small>${m==='mix'?'Monde et France mêlés : le plus équitable':m==='frmix'?'Régions, départements, préfectures, rivières…':MODES[m].d}</small></span></button>`).join('');$('dlSheet').classList.remove('hide')};
  S.name?go():askName(go)};
-$('dlModes').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;$('dlSheet').classList.add('hide');startGame(b.dataset.dm,false,{seed:newSeed(),diff:S.diff,kind:'defi'})});
+$('dlModes').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;$('dlSheet').classList.add('hide');const dr=S.auto?Math.max(0,...Object.values(S.rk),0):S.diff;startGame(b.dataset.dm,false,{seed:newSeed(),diff:dr,kind:'defi'})});
 let PEND=null;
-function showIncoming(d){PEND=d;$('chT').textContent=`${d.n} te défie !`;$('chP').textContent=`${MNAME[d.m]}, difficulté ${DNAME[d.d]} : ${d.sc}/10 en ${fmtT(d.t)}. Tu auras exactement les mêmes questions. À égalité de score, le plus rapide gagne.`;$('chSheet').classList.remove('hide')}
+function showIncoming(d){PEND=d;$('chT').textContent=`${d.n} te défie !`;$('chP').textContent=`${MNAME[d.m]}, rang ${DNAME[d.d]} : ${d.sc}/10 en ${fmtT(d.t)}. Tu auras exactement les mêmes questions. À égalité de score, le plus rapide gagne.`;$('chSheet').classList.remove('hide')}
 $('chGo').onclick=()=>{$('chSheet').classList.add('hide');const d=PEND;if(!d)return;startGame(d.m,false,{seed:d.s,diff:d.d,kind:'defi',opp:{n:d.n,sc:d.sc,t:d.t}})};
 
 /* défi du jour */
@@ -820,8 +1002,12 @@ const BADGES=[
  ['b10','Rendez-vous','Faire un défi du jour',()=>S.cnt.daily>=1,'#ff6447'],
  ['b11','Habitué','10 défis du jour',()=>S.cnt.daily>=10,'#e0a21a'],
  ['b12','Éclair','15 bonnes réponses en chrono',()=>S.cnt.chrono>=15,'#0d9aa6'],
- ['b13','Capitaine','Atteindre le niveau 6',()=>lvl(S.xp).n>=6,'#0d7a83'],
- ['b14','Cartographe','100 notions maîtrisées',()=>Object.values(S.box).reduce((a,o)=>a+Object.values(o).filter(v=>v.b>=3).length,0)>=100,'#13292d']
+ ['b13','Baroudeur','Atteindre le niveau 6',()=>lvl(S.xp).n>=6,'#0d7a83'],
+ ['b15','Tour de France','Jouer les 8 modes France',()=>Object.keys(MODES).filter(k=>MODES[k].u==='f').every(m=>S.cnt.modes[m]),'#1d6fd8'],
+ ['b16','Promu','Gagner un rang grâce au cap automatique',()=>S.cnt.promo>=1,'#2b6fd6'],
+ ['b17','Géographe d\'exception','Atteindre le rang ultime dans un mode',()=>Object.values(S.rk).some(r=>r>=3),'#ff6447'],
+ ['b18','Préfet','Les 101 préfectures maîtrisées',()=>FR&&FR.deps.every(d=>((S.box['fr-pref']||{})[d.id]||{}).b>=3),'#c0392b'],
+ ['b14','Encyclopédiste','100 notions maîtrisées',()=>Object.values(S.box).reduce((a,o)=>a+Object.values(o).filter(v=>v.b>=3).length,0)>=100,'#13292d']
 ];
 const medal=c=>`<svg viewBox="0 0 40 40"><path d="M12 2h6l3 9-6 2zM28 2h-6l-3 9 6 2z" fill="${c}" opacity=".7"/><circle cx="20" cy="25" r="12" fill="${c}"/><path d="M20 18l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff"/></svg>`;
 function checkBadges(){const nw=BADGES.filter(b=>!S.bd[b[0]]&&b[3]());for(const b of nw){S.bd[b[0]]=dayNum();addXp(25)}save();nw.forEach((b,i)=>setTimeout(()=>toast(`Trophée débloqué : ${b[1]} (+25 XP)`,medal(b[4])),i*2600))}
@@ -837,7 +1023,7 @@ function renderSocial(){
  const got=BADGES.filter(b=>S.bd[b[0]]).length;$('bdCount').textContent=`${got} / ${BADGES.length}`;
  $('badges').innerHTML=BADGES.map(b=>`<div class="bd${S.bd[b[0]]?'':' off'}">${medal(b[4])}<b>${b[1]}</b><small>${b[2]}</small></div>`).join('');
  const h=S.hist.filter(r=>r.k==='defi').slice(0,6);$('histBox').classList.toggle('hide',!h.length);
- $('hist').innerHTML=h.map(r=>{const o=r.opp,w=o?beats(r.sc,r.t,o.sc,o.t):null;const eq=o&&o.sc===r.sc&&o.t===r.t;return `<div><span>${o?'Contre '+esc(o.n):'Défi envoyé'} · ${MNAME[r.m]}</span><em class="${w===null||eq?'':w?'w':'l'}">${r.sc}/10${o?' – '+o.sc+'/10':''}</em></div>`}).join('');
+ $('hist').innerHTML=h.map(r=>{const o=r.opp,w=o?beats(r.sc,r.t,o.sc,o.t):null;return `<div><span>${o?'Contre '+esc(o.n):'Défi envoyé'} · ${MNAME[r.m]}</span><em class="${w===null?'':w?'w':'l'}">${r.sc}/10${o?' – '+o.sc+'/10':''}</em></div>`}).join('');
 }
 
 /* installation (PWA) */
@@ -854,20 +1040,27 @@ function handleHash(){
 }
 addEventListener('hashchange',()=>{if(flagsReady())handleHash()});
 
-/* ---------- boot ---------- */
+/* ---------- démarrage ---------- */
 renderHome();
-async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(u);const tot=+r.headers.get('content-length')||0;const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('load').textContent=`Chargement ${label}… ${(n/1024|0)} Ko${tot?' / '+(tot/1024|0)+' Ko':''}`}const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))}
+async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('load').textContent=`Chargement ${label}… ${(n/1024|0)} Ko`}const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))}
 (async()=>{
  try{
-  C=await getJSON('countries.json','des pays');
+  C=await getJSON('countries.json','des pays');C.forEach(c=>c.tier=ctier(c.c));
   const w=await getJSON('world.json','du globe');
   const fc=topojson.feature(w,w.objects.countries);WORLD=fc;for(const f of fc.features){if(f.id==null)f.id='x-'+f.properties.name;FEAT[f.id]=f}
   HG=Globe($('hglobe'),300);HG.setWorld();HG.idle();
   GG=Globe($('gglobe'),380);GG.setWorld();
+  FR=await getJSON('france.json','de la France');
+  FRT=await getJSON('france-map.json','de la carte de France');
+  const fd=topojson.feature(FRT,FRT.objects.deps);for(const f of fd.features){f.id=f.properties.code;FRD[f.id]=f}
+  for(const r of FR.regions)FRG[r.c]=topojson.merge(FRT,FRT.objects.deps.geometries.filter(g=>g.properties.reg===r.c));
+  for(const r of FR.regions){FRG[r.c]={type:'Feature',id:(FR.deps.find(d=>d.r===r.c&&d.c.length===3)||{}).c||'',geometry:FRG[r.c]}}
+  FRMESH=topojson.mesh(FRT,FRT.objects.deps,(a,b)=>a!==b&&a.properties.reg!==b.properties.reg);
+  FM=FMap($('fmap'),440,400);
   renderHome();
   FL=await getJSON('flags.json','des drapeaux');
   $('load').remove();renderHome();handleHash();
- }catch(e){$('load').textContent='Impossible de charger les données. Recharge la page.'}
+ }catch(e){console.error(e);$('load').textContent='Impossible de charger les données. Recharge la page.'}
 })();
 }
 </script>

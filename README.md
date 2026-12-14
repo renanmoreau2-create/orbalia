@@ -25,3 +25,13 @@ L'ouverture directe du fichier (`file://`) ne charge pas les données JSON.
 - **Partage** : partage natif du téléphone, WhatsApp, Telegram, X, Facebook, SMS, e-mail, et image de résultat générée.
 - **Trophées** : 14 trophées, +25 XP chacun.
 - **Application** : installable sur l'écran d'accueil (manifest + service worker), fonctionne hors ligne après la première visite.
+
+## J'explore la France
+
+8 modes : régions, départements (noms, numéros, contours), préfectures, sous-préfectures, villes, fleuves et rivières, montagnes, mers, côtes et lacs. Outre-mer en encarts.
+
+Données : [découpage administratif Etalab](https://github.com/etalab/decoupage-administratif) (préfectures et sous-préfectures officielles), contours [france-geojson](https://github.com/gregoiredavid/france-geojson). Tracés des cours d'eau reconstruits à partir des communes traversées.
+
+## Niveaux d'expédition
+
+Mousse (grands repères, 3 choix), Navigateur (tout, 4 choix), Cartographe (détails, 6 choix voisins), Géographe d'exception (réponse à écrire, joker à 4 choix pour la moitié des XP). Le cap automatique promeut ou rétrograde mode par mode selon les 20 dernières réponses.
