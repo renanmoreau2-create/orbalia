@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Orbalia</title>
-<meta name="claude:search" content="Orbalia est un jeu de géographie mondiale en français avec six modes : drapeaux, capitales, pays sur le globe, océans, mers et fleuves. On répond à des quiz à choix multiples sur un globe 3D animé, on gagne de l'XP, des niveaux et des séries quotidiennes, et la répétition espacée fait revenir les notions mal connues. Style quiz éducatif gamifié, proche d'un jeu de cartes mémoire.">
+<meta name="claude:search" content="Orbalia est un jeu de géographie mondiale en français : drapeaux, capitales, pays sur un globe 3D, océans, mers et fleuves. On joue des quiz à choix multiples, un défi du jour commun à tous et des défis entre amis par lien, on gagne XP, niveaux et trophées, et la répétition espacée fait revenir les notions oubliées. Style quiz éducatif gamifié, proche de Wordle et des cartes mémoire.">
+<meta name="description" content="Découvre le monde en jouant : drapeaux, capitales, pays, océans, mers et fleuves. Défi du jour, défis entre amis, trophées.">
+<meta property="og:title" content="Orbalia — Découvre le monde">
+<meta property="og:description" content="Drapeaux, capitales, pays, océans, mers et fleuves. Relève le défi et compare ton score avec tes amis.">
+<meta property="og:image" content="https://renanmoreau2-create.github.io/orbalia/og.png">
+<meta property="og:url" content="https://renanmoreau2-create.github.io/orbalia/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0d7a83">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -51,8 +62,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
   <div id="hero">
     <div>
-      <h1>Le monde, une partie à la fois.</h1>
-      <p>Six modes, des parties de dix questions, et un carnet de bord qui fait revenir ce que tu oublies au bon moment.</p>
+      <h1>Découvre le monde.</h1>
+      <p>Six modes de jeu, des questions courtes et un carnet de bord qui suit tes progrès : explore la planète, mesure-toi à tes amis et progresse en t'amusant.</p>
       <div class="lvl"><b id="lvlName">Mousse</b> · niveau <span id="lvlNum">1</span>
         <div class="xpbar"><span id="xpFill" style="width:0"></span></div>
         <small><span id="xpTxt">0 / 100 XP</span><span id="goalTxt">Objectif du jour 0/60</span></small>
@@ -86,6 +97,21 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 </style>
 <main id="home">
   <div id="load">Chargement de la carte du monde…</div>
+  <style>
+  .hl2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-bottom:22px}
+  @media(max-width:560px){.hl2{grid-template-columns:1fr}}
+  .day,.duel{border-radius:22px;padding:16px;text-align:left;color:#fff;display:grid;gap:4px;align-content:start;min-height:120px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+  .day{background:var(--coral)}.duel{background:#7a5af0}
+  .day:active,.duel:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .day small,.duel small{font-weight:800;opacity:.9;font-size:13px}
+  .day b,.duel b{font-family:Fredoka;font-weight:600;font-size:23px;line-height:1.1}
+  .day span,.duel span{font-size:14px;opacity:.95}
+  .dots{display:flex;gap:4px;margin-top:6px}.dots i{width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.3)}.dots i.o{background:#fff}.dots i.k{background:#13292d}
+  </style>
+  <div class="hl2">
+    <button class="day" id="dayBtn"><small id="dayN">Défi du jour</small><b id="dayT">10 questions, les mêmes pour tout le monde</b><span id="dayS">Un seul essai par jour. Compare ta grille avec tes amis.</span><div class="dots" id="dayDots"></div></button>
+    <button class="duel" id="duelBtn"><small>Entre amis</small><b>Lance un défi</b><span>Joue 10 questions, envoie le lien : ton ami tombe sur les mêmes.</span></button>
+  </div>
   <div class="sec"><h2>Choisis ton exploration</h2><span style="color:var(--mute);font-size:14px">L'anneau = part maîtrisée</span></div>
   <div id="modes"></div>
   <div class="lab">Continents (drapeaux, capitales, pays, fleuves)</div>
@@ -93,11 +119,72 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
   <div class="lab">Difficulté</div>
   <div class="opts" id="diffs" style="margin-top:8px"></div>
   <div class="tip"><b>Comment Orbalia te fait progresser.</b> Chaque notion vit dans une boîte de 0 à 5. Une bonne réponse la fait monter et l'espace dans le temps (1, 2, 4, 8, 16 jours). Une erreur la renvoie en boîte 0 et elle revient 3 questions plus tard dans la même partie. Les nouveautés arrivent par 3 ou 4 à la fois pour ne pas saturer. Une notion est maîtrisée à partir de la boîte 3.</div>
+  <style>
+  #badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+  .bd{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:4px;justify-items:center;text-align:center}
+  .bd svg{width:40px;height:40px}
+  .bd b{font-family:Fredoka;font-weight:600;font-size:15px;line-height:1.1}
+  .bd small{color:var(--mute);font-size:13px;line-height:1.3}
+  .bd.off{opacity:.45;filter:grayscale(1)}
+  .hist{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 14px}
+  .hist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .hist div:last-child{border:0}
+  .hist em{font-style:normal;font-weight:800}
+  .w{color:var(--ok)}.l{color:var(--bad)}
+  .inst{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+  </style>
+  <div class="sec" style="margin-top:28px"><h2>Trophées</h2><span id="bdCount" style="color:var(--mute);font-size:14px"></span></div>
+  <div id="badges"></div>
+  <div id="histBox" class="hide"><div class="sec" style="margin-top:28px"><h2>Mes défis</h2></div><div class="hist" id="hist"></div></div>
+  <div class="inst">
+    <button class="opt" id="shareApp">Partager Orbalia</button>
+    <button class="opt" id="nameBtn">Mon pseudo</button>
+    <button class="opt hide" id="installBtn">Installer sur l'écran d'accueil</button>
+  </div>
 </main>
 
 <style>
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-weight:800;z-index:40;display:flex;gap:10px;align-items:center;animation:up .3s;max-width:92vw}
+.toast svg{width:28px;height:28px;flex:none}
+.field{width:100%;font:16px Nunito;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.links a{display:grid;place-items:center;min-height:48px;border-radius:14px;background:var(--card);border:2px solid var(--line);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px}
+.url{font-size:13px;color:var(--mute);overflow-wrap:anywhere;margin-top:10px;user-select:all}
+#shImg{width:100%;border-radius:16px;margin-top:12px;display:block}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:12px 0}
+.vs div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.vs b{font-family:Fredoka;font-size:26px;font-weight:600;display:block}
+.vs small{color:var(--mute);font-weight:700}
+</style>
+<div class="sheet hide" id="shSheet"><div style="position:relative">
+  <button class="x" data-close aria-label="Fermer">✕</button>
+  <h2 id="shT">Partager</h2><p id="shP"></p>
+  <div class="act"><button class="big pri" id="shNative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span><b>Partager</b><small>Messages, WhatsApp, réseaux…</small></span></button>
+  <button class="big" id="shCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V4h12"/></svg><span><b id="shCopyT">Copier le message</b><small>Avec le lien, à coller où tu veux</small></span></button></div>
+  <div class="links" id="shLinks"></div>
+  <div class="url" id="shUrl"></div>
+  <img id="shImg" class="hide" alt="Carte de résultat à partager">
+  <p id="shImgTip" class="hide" style="font-size:13px;margin:6px 0 0">Appui long sur l'image pour l'enregistrer ou la partager.</p>
+</div></div>
+<div class="sheet hide" id="nmSheet"><div style="position:relative">
+  <button class="x" data-close aria-label="Fermer">✕</button>
+  <h2>Ton pseudo</h2><p>Il apparaît dans les défis que tu envoies.</p>
+  <form id="nmForm"><input class="field" id="nmIn" maxlength="16" autocomplete="nickname" placeholder="Ex. Capitaine Renan"><button class="big pri" style="width:100%"><span><b>Valider</b></span></button></form>
+</div></div>
+<div class="sheet hide" id="chSheet"><div style="position:relative">
+  <button class="x" data-close aria-label="Fermer">✕</button>
+  <h2 id="chT"></h2><p id="chP"></p>
+  <div class="act"><button class="big pri" id="chGo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Relever le défi</b><small>Mêmes questions, même difficulté</small></span></button></div>
+</div></div>
+<div class="sheet hide" id="dlSheet"><div style="position:relative">
+  <button class="x" data-close aria-label="Fermer">✕</button>
+  <h2>Lance un défi</h2><p>Choisis le terrain. Tu joues 10 questions, puis tu envoies le lien : ton ami joue exactement les mêmes.</p>
+  <div class="act" id="dlModes"></div>
+</div></div>
+
+<style>
 .sheet{position:fixed;inset:0;background:rgba(4,20,24,.55);display:grid;place-items:end center;z-index:20;padding:0}
-.sheet>div{background:var(--bg);width:min(100%,560px);border-radius:24px 24px 0 0;padding:20px 18px 26px;animation:up .25s ease-out}
+.sheet>div{background:var(--bg);width:min(100%,560px);max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 18px 26px;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 .sheet h2{font-size:28px;font-weight:600;display:flex;align-items:center;gap:12px}
 .sheet p{color:var(--mute);margin:8px 0 16px}
@@ -204,8 +291,10 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
   <h2 id="eT"></h2>
   <p id="eP" style="color:var(--mute)"></p>
   <div class="kpis"><div><b id="kS"></b><small>bonnes réponses</small></div><div><b id="kX"></b><small>XP gagnés</small></div><div><b id="kC"></b><small>meilleur combo</small></div></div>
+  <div class="vs hide" id="vs"></div>
   <div class="rev hide" id="rev"><h3>À retenir</h3><ul id="revL" style="margin:0;padding-left:18px"></ul></div>
-  <div class="erow"><button class="big pri" id="again"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Rejouer</b><small>Nouvelle partie dans ce mode</small></span></button><button class="big" id="home2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg><span><b>Retour au port</b><small>Choisir un autre mode</small></span></button></div>
+  <div class="erow">
+    <button class="big pri" id="shareRes" style="background:#7a5af0;border-color:#7a5af0;box-shadow:0 4px 0 #5638c4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v13M7 8l5-5 5 5M5 14v6h14v-6"/></svg><span><b id="shareResT">Partager mon résultat</b><small id="shareResS">Grille + lien pour te défier</small></span></button><button class="big pri" id="again"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Rejouer</b><small>Nouvelle partie dans ce mode</small></span></button><button class="big" id="home2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg><span><b>Retour au port</b><small>Choisir un autre mode</small></span></button></div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -214,8 +303,10 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
-const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let R=Math.random;
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rnd=a=>a[Math.floor(R()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
 
@@ -303,8 +394,10 @@ const RIVERS=[
 
 let C=[],FL={},WORLD=null,FEAT={};
 const KEY='orbalia-v1';
-let S={xp:0,streak:0,last:0,day:0,dayXp:0,cont:['EU','AS','AF','NA','SA','OC'],diff:1,box:{},snd:1};
+const ALLC=['EU','AS','AF','NA','SA','OC'];
+let S={xp:0,streak:0,last:0,day:0,dayXp:0,cont:ALLC.slice(),diff:1,box:{},snd:1,name:'',bd:{},cnt:{},hist:[],daily:null};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+S.cnt=Object.assign({games:0,perfect:0,combo:0,sent:0,daily:0,chrono:0,wins:0,modes:{}},S.cnt||{});S.bd=S.bd||{};S.hist=S.hist||[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 const ICON={
@@ -329,7 +422,7 @@ const INT=[0,1,2,4,8,16];
 const GOAL=60;
 
 function items(m){
- const inC=x=>S.cont.includes(x.ct);
+ const inC=x=>(G&&G.seed?ALLC:S.cont).includes(x.ct);
  if(m==='flag')return C.filter(c=>FL[c.c]&&inC(c));
  if(m==='cap')return C.filter(inC);
  if(m==='pays')return C.filter(c=>c.num&&FEAT[c.num]&&inC(c));
@@ -360,13 +453,14 @@ function pickSession(m,n){
  return shuf(out).slice(0,n);
 }
 
-const nCh=()=>[3,4,6][S.diff];
+const DF=()=>G&&G.seed?G.diff:S.diff;
+const nCh=()=>[3,4,6][DF()];
 function distract(m,x,key){
  let pool=items(m).filter(y=>y!==x);
  const same=pool.filter(y=>y.ct&&y.ct===x.ct);
- if(m==='mer'&&S.diff>0){const so=SEAS.filter(y=>y!==x&&y.o===x.o);if(so.length>=nCh()-1)pool=so}
- else if(S.diff===2&&same.length>=nCh()-1)pool=same;
- else if(S.diff===1&&same.length>=2)pool=shuf(same).slice(0,2).concat(shuf(pool).slice(0,4));
+ if(m==='mer'&&DF()>0){const so=SEAS.filter(y=>y!==x&&y.o===x.o);if(so.length>=nCh()-1)pool=so}
+ else if(DF()===2&&same.length>=nCh()-1)pool=same;
+ else if(DF()===1&&same.length>=2)pool=shuf(same).slice(0,2).concat(shuf(pool).slice(0,4));
  const out=[],seen=new Set([key(x)]);
  for(const y of shuf(pool)){const k=key(y);if(!seen.has(k)){seen.add(k);out.push(y)}if(out.length>=nCh()-1)break}
  return out;
@@ -374,7 +468,7 @@ function distract(m,x,key){
 const flagURL=c=>FL[c]?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(FL[c]):'';
 
 function build(m,x){
- const id=idOf(x),b=(bx(m,id)||{b:0}).b,inv=b>=2&&Math.random()<.5;
+ const id=idOf(x),b=(bx(m,id)||{b:0}).b,inv=G&&G.seed?R()<.35:(b>=2&&R()<.5);
  let q,vis,ans,ch,fact,label=x.n;
  if(m==='flag'){
   fact=`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`;
@@ -464,6 +558,7 @@ function renderHome(){
  const yd=dayNum();$('streak').textContent=(S.last>=yd-1)?S.streak:0;$('xpTot').textContent=S.xp;
  $('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m.id}" style="--c:${m.c}"><span class="ico">${ICON[m.id]}</span><span><h3>${m.t}</h3><p>${m.d}</p></span>${ringSVG(WORLD?mastery(m.id):0,m.c)}</button>`).join('');
  $('conts').innerHTML=Object.entries(CONT).map(([k,v])=>`<button class="opt" data-c="${k}" aria-pressed="${S.cont.includes(k)}">${v}</button>`).join('');
+ renderSocial();
  $('diffs').innerHTML=['Facile · 3 choix','Normal · 4 choix','Expert · 6 choix, même région'].map((t,i)=>`<button class="opt" data-d="${i}" aria-pressed="${S.diff===i}">${t}</button>`).join('')+`<button class="opt" id="snd" aria-pressed="${!!S.snd}">Son ${S.snd?'activé':'coupé'}</button>`;
 }
 $('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b||!WORLD)return;if(b.dataset.m==='flag'&&!Object.keys(FL).length){$('load').textContent='Les drapeaux arrivent, encore un instant…';return}openPick(b.dataset.m)});
@@ -483,8 +578,11 @@ function show(id){['home','game','learn','end'].forEach(s=>$(s).classList.toggle
 /* ---------- game ---------- */
 let G=null,GG=null,HG=null;
 function addXp(n){S.xp+=n;const d=today();if(S.day!==d){S.day=d;S.dayXp=0}S.dayXp+=n;const yd=dayNum();if(S.last!==yd){S.streak=(S.last===yd-1)?S.streak+1:1;S.last=yd}}
-function startGame(m,chrono){
- const n=10;G={m,chrono,queue:chrono?[]:pickSession(m,n).map(x=>({x,re:0})),total:n,done:0,ok:0,combo:0,best:0,xp:0,miss:[],t:60,lock:false};
+function startGame(m,chrono,opt){
+ const n=10;opt=opt||{};G={m,chrono,seed:opt.seed||0,diff:opt.diff??S.diff,kind:opt.kind||'',opp:opt.opp||null,res:[],t0:Date.now(),queue:[],total:n,done:0,ok:0,combo:0,best:0,xp:0,miss:[],t:60,lock:false};
+ if(G.seed){R=mulberry(G.seed);G.queue=seededQueue(m).map(q=>({q,re:0}));R=Math.random}
+ else if(!chrono)G.queue=pickSession(m,n).map(x=>({x,re:0}));
+ S.cnt.modes[m]=1;
  if(chrono){G.queue=shuf(items(m)).map(x=>({x,re:0}));G.total=0}
  show('game');$('tm').classList.toggle('hide',!chrono);$('pf').parentElement.classList.toggle('hide',chrono);
  if(chrono){clearInterval(G.iv);G.iv=setInterval(()=>{G.t--;$('tm').textContent=G.t+' s';if(G.t<=0){clearInterval(G.iv);finish()}},1000);$('tm').textContent='60 s'}
@@ -493,7 +591,7 @@ function startGame(m,chrono){
 function next(){
  $('fb').classList.add('hide');
  if(!G.queue.length){if(G.chrono)G.queue=shuf(items(G.m)).map(x=>({x,re:0}));else return finish()}
- const it=G.queue.shift();G.cur=build(G.m,it.x);G.cur.re=it.re;G.lock=false;
+ const it=G.queue.shift();G.cur=it.q||build(G.m,it.x);G.cur.re=it.re;G.lock=false;
  const Q=G.cur,v=Q.vis;
  $('qt').textContent=Q.q;
  const gs=$('gglobe'),vs=$('vis');
@@ -517,11 +615,12 @@ $('ch').addEventListener('click',e=>{
  if(!Q.re||!ok)setBox(Q.m,Q.id,ok);
  if(ok){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);const x=(G.chrono?5:10)+2*Math.min(G.combo-1,5);G.xp+=x;addXp(x);
   const p=document.createElement('div');p.className='pop';p.textContent='+'+x;$('stage').appendChild(p);setTimeout(()=>p.remove(),900)}
- else{G.combo=0;if(!G.miss.includes(Q))G.miss.push(Q);if(G.chrono)G.t=Math.max(0,G.t-3);else if(Q.re<1){G.queue.splice(Math.min(3,G.queue.length),0,{x:Q.x,re:1});G.total++}}
+ else{G.combo=0;if(!G.miss.includes(Q))G.miss.push(Q);if(G.chrono)G.t=Math.max(0,G.t-3);else if(Q.re<1&&!G.seed){G.queue.splice(Math.min(3,G.queue.length),0,{x:Q.x,re:1});G.total++}}
+ G.res.push(ok);
  G.done++;
  save();
  $('fb').className=ok?'ok':'bad';
- $('fbT').textContent=ok?rnd(['Exact !','Bien vu !','Parfait !','Bonne escale !']):`Raté : c'était ${Q.m==='flag'&&Q.vis.t==='word'?Q.x.n:Q.ans}`;
+ $('fbT').textContent=ok?['Exact !','Bien vu !','Parfait !','Bonne escale !'][Math.random()*4|0]:`Raté : c'était ${Q.m==='flag'&&Q.vis.t==='word'?Q.x.n:Q.ans}`;
  $('fbP').textContent=Q.fact;
  $('fb').classList.remove('hide');
  $('combo').textContent=G.combo>=2?'×'+G.combo:'';
@@ -535,6 +634,9 @@ function finish(){
  clearInterval(G.iv);clearTimeout(G.to);
  const asked=G.done,rate=asked?G.ok/asked:0,st=G.chrono?(G.ok>=15?3:G.ok>=9?2:G.ok>=4?1:0):(rate>=.95?3:rate>=.8?2:rate>=.6?1:0);
  if(!G.chrono&&st===3){G.xp+=20;addXp(20)}
+ G.time=Math.round((Date.now()-G.t0)/1000);
+ S.cnt.games++;if(st===3&&!G.chrono)S.cnt.perfect++;S.cnt.combo=Math.max(S.cnt.combo,G.best);if(G.chrono)S.cnt.chrono=Math.max(S.cnt.chrono,G.ok);
+ if(G.seed)seededEnd();
  save();show('end');
  $('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<st?'on':''}"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg>`).join('');
  $('eT').textContent=G.chrono?`${G.ok} en 60 secondes`:['Cap maintenu','Belle traversée','Excellente navigation','Sans faute !'][st];
@@ -542,8 +644,9 @@ function finish(){
  $('kS').textContent=G.chrono?G.ok:`${G.ok}/${asked}`;$('kX').textContent='+'+G.xp;$('kC').textContent='×'+G.best;
  $('rev').classList.toggle('hide',!G.miss.length);
  $('revL').innerHTML=G.miss.slice(0,8).map(q=>`<li><b>${esc(q.label)}</b> — ${esc(q.fact)}</li>`).join('');
+ endExtras(st);
 }
-$('again').onclick=()=>startGame(G.m,G.chrono);
+$('again').onclick=()=>{if(G.kind==='defi')startGame(G.m,false,{seed:newSeed(),diff:G.diff,kind:'defi'});else startGame(G.m,G.chrono)};
 $('home2').onclick=()=>show('home');
 
 /* ---------- learn ---------- */
@@ -562,7 +665,7 @@ function startLearn(m){
 }
 function lshow(){
  if(LN.i>=LN.list.length){addXp(LN.known*3);save();G={m:LN.m,chrono:false,done:LN.list.length,ok:LN.known,best:0,xp:LN.known*3,miss:[]};
-  show('end');$('stars').innerHTML='';$('eT').textContent='Paquet terminé';$('eP').textContent=`${LN.known} sur ${LN.list.length-LN.again.size} connues. Enchaîne avec une partie pour vérifier en conditions réelles.`;$('kS').textContent=`${LN.known}/${LN.list.length-LN.again.size}`;$('kX').textContent='+'+LN.known*3;$('kC').textContent='—';$('rev').classList.add('hide');return}
+  show('end');$('vs').classList.add('hide');$('again').classList.remove('hide');$('again').querySelector('b').textContent='Rejouer';$('shareResT').textContent='Partager mon résultat';checkBadges();$('stars').innerHTML='';$('eT').textContent='Paquet terminé';$('eP').textContent=`${LN.known} sur ${LN.list.length-LN.again.size} connues. Enchaîne avec une partie pour vérifier en conditions réelles.`;$('kS').textContent=`${LN.known}/${LN.list.length-LN.again.size}`;$('kX').textContent='+'+LN.known*3;$('kC').textContent='—';$('rev').classList.add('hide');return}
  const x=LN.list[LN.i],[f,b]=cardFaces(LN.m,x);
  $('lcard').classList.remove('flip');$('lfront').innerHTML=f;$('lback').innerHTML=b;
  $('lFlip').classList.remove('hide');$('lrow').classList.add('hide');
@@ -585,6 +688,172 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('pick').class
  if(!$('game').classList.contains('hide')&&!G.lock&&/^[1-6]$/.test(e.key)){const b=$('ch').children[+e.key-1];b&&b.click()}
  if(!$('game').classList.contains('hide')&&G.lock&&e.key==='Enter'){e.preventDefault();$('next').click()}});
 
+/* ---------- social : défis, défi du jour, partage, trophées ---------- */
+const BASE=/github\.io$/.test(location.hostname)?location.origin+location.pathname:'https://renanmoreau2-create.github.io/orbalia/';
+const MNAME={flag:'Drapeaux',cap:'Capitales',pays:'Pays',ocean:'Océans',mer:'Mers',fleuve:'Fleuves',mix:'Tour du monde'};
+const DNAME=['facile','normal','expert'];
+const DAY0=Math.floor((Date.UTC(2026,11,14))/864e5);
+const dayIdx=()=>dayNum()-DAY0+1;
+const hashStr=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0||1};
+const newSeed=()=>(Math.random()*4294967295>>>0)||7;
+const flagsReady=()=>Object.keys(FL).length>0;
+function seededQueue(m){
+ const out=[],used=new Set();
+ const ms=m==='mix'?shuf(['flag','flag','cap','cap','pays','pays','mer','fleuve','ocean','mer']):Array(10).fill(m);
+ for(const mm of ms){const all=items(mm);let x,k=0;do{x=rnd(all);k++}while(used.has(mm+idOf(x))&&mm!=='ocean'&&k<50);used.add(mm+idOf(x));out.push(build(mm,x))}
+ return out;
+}
+const toHex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const fromHex=h=>new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))));
+const defiURL=o=>BASE+'#defi-'+toHex([o.m,o.d,o.s,o.sc,o.t,(o.n||'').slice(0,16)].join('|'));
+function readDefi(h){try{const [m,d,s,sc,t,...n]=fromHex(h).split('|');if(!MNAME[m])return null;return{m,d:Math.max(0,Math.min(2,+d|0)),s:+s>>>0,sc:+sc|0,t:+t|0,n:n.join('|').slice(0,16)||'Un ami'}}catch(e){return null}}
+const grid=r=>r.map(x=>x?'🟩':'🟥').join('');
+const fmtT=t=>t>=60?`${Math.floor(t/60)} min ${String(t%60).padStart(2,'0')}`:`${t} s`;
+const beats=(a,at,b,bt)=>a>b||(a===b&&at<bt);
+
+function seededEnd(){
+ const rec={k:G.kind,m:G.m,sc:G.ok,t:G.time,d:dayNum(),opp:G.opp,res:G.res,s:G.seed,df:G.diff};
+ if(G.kind==='jour'){S.daily={n:dayIdx(),sc:G.ok,t:G.time,res:G.res};S.cnt.daily++}
+ if(G.opp&&beats(G.ok,G.time,G.opp.sc,G.opp.t))S.cnt.wins++;
+ S.hist.unshift(rec);S.hist=S.hist.slice(0,15);
+}
+function endExtras(st){
+ const vs=$('vs'),again=$('again');
+ vs.classList.toggle('hide',!G.opp);
+ if(G.opp){const w=beats(G.ok,G.time,G.opp.sc,G.opp.t),eq=G.ok===G.opp.sc&&G.time===G.opp.t;
+  vs.innerHTML=`<div><b>${G.ok}/10</b><small>Toi · ${fmtT(G.time)}</small></div><b class="f" style="font-size:22px">${eq?'=':w?'>':'<'}</b><div><b>${G.opp.sc}/10</b><small>${esc(G.opp.n)} · ${fmtT(G.opp.t)}</small></div>`;
+  $('eT').textContent=eq?'Égalité parfaite':w?`Tu bats ${G.opp.n} !`:`${G.opp.n} garde l'avantage`;
+  $('eP').textContent=w?'Renvoie-lui le lien pour qu\'il voie ton score.':'Les mêmes questions sont maintenant dans ton carnet : tu les retrouveras en révision.'}
+ else if(G.kind==='jour'){$('eT').textContent=`Défi du jour n°${dayIdx()}`;$('eP').textContent=`${G.ok}/10 en ${fmtT(G.time)}. Rendez-vous demain pour une nouvelle grille.`}
+ else if(G.kind==='defi'){$('eT').textContent='Ton défi est prêt';$('eP').textContent=`${G.ok}/10 en ${fmtT(G.time)}. Envoie le lien : ton ami jouera les mêmes questions.`}
+ again.classList.toggle('hide',G.kind==='jour');
+ again.querySelector('b').textContent=G.kind==='defi'?'Nouveau défi':'Rejouer';
+ again.querySelector('small').textContent=G.kind==='defi'?'Autres questions, même terrain':'Nouvelle partie dans ce mode';
+ $('shareResT').textContent=G.kind==='defi'?(G.opp?'Renvoyer le défi':'Envoyer le défi'):'Partager mon résultat';
+ $('shareResS').textContent=G.seed?'Ton ami jouera les mêmes 10 questions':'Ton score et le lien du jeu';
+ checkBadges();
+}
+function resultShare(){
+ const name=S.name||'Un ami';
+ if(G.kind==='jour'){const r=S.daily;return{title:'Partager ta grille',text:`Orbalia, défi du jour n°${r.n}\n${grid(r.res)} ${r.sc}/10 en ${fmtT(r.t)}\nÀ toi de jouer :`,url:BASE+'#jour',card:{top:`Défi du jour n°${r.n}`,sc:r.sc,res:r.res,t:r.t,cta:'Même grille pour tout le monde'}}}
+ if(G.kind==='defi'){S.cnt.sent++;save();const u=defiURL({m:G.m,d:G.diff,s:G.seed,sc:G.ok,t:G.time,n:name});
+  const txt=G.opp?`J'ai relevé le défi de ${G.opp.n} sur Orbalia (${MNAME[G.m]}) : ${G.ok}/10 en ${fmtT(G.time)} contre ${G.opp.sc}/10.\n${grid(G.res)}\nMêmes questions pour toi :`:`${name} te défie sur Orbalia (${MNAME[G.m]}, ${DNAME[G.diff]}) : ${G.ok}/10 en ${fmtT(G.time)}.\n${grid(G.res)}\nTu auras exactement les mêmes questions. Fais mieux :`;
+  return{title:G.opp?'Renvoyer le défi':'Envoyer le défi',text:txt,url:u,card:{top:`Défi de ${name} · ${MNAME[G.m]}`,sc:G.ok,res:G.res,t:G.time,cta:'Mêmes questions pour toi'}}}
+ const L=lvl(S.xp);
+ return{title:'Partager mon résultat',text:G.chrono?`${G.ok} bonnes réponses en 60 secondes sur Orbalia (${MNAME[G.m]}). Qui fait mieux ?`:`${G.ok}/${G.done} en ${MNAME[G.m]} sur Orbalia. Niveau ${L.n}, ${TITLES[Math.min(L.n-1,TITLES.length-1)]}. Essaie de me battre :`,url:BASE,card:{top:`${MNAME[G.m]}${G.chrono?' · chrono':''}`,sc:G.ok,of:G.chrono?0:G.done,res:G.res,t:0,cta:'Découvre le monde'}};
+}
+$('shareRes').onclick=()=>{checkBadges();openShare(resultShare())};
+
+/* carte image */
+function makeCard(c){
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+ x.fillStyle='#0d7a83';x.fillRect(0,0,1080,1350);
+ const g=x.createRadialGradient(780,360,40,860,420,520);g.addColorStop(0,'#3fc6c9');g.addColorStop(.6,'#0d7a83');g.addColorStop(1,'#073f47');
+ x.fillStyle=g;x.beginPath();x.arc(860,420,420,0,7);x.fill();
+ if(WORLD){const pr=d3.geoOrthographic().rotate([-15,-25]).translate([860,420]).scale(420).clipAngle(90),pa=d3.geoPath(pr,x);x.beginPath();pa(WORLD);x.fillStyle='#f2d49b';x.fill();x.lineWidth=1.5;x.strokeStyle='#c99f5a';x.stroke()}
+ x.beginPath();x.arc(860,420,420,0,7);x.lineWidth=18;x.strokeStyle='#f2d49b';x.stroke();
+ x.fillStyle='#fff';x.font='700 96px Fredoka, sans-serif';x.fillText('Orbalia',80,170);
+ x.fillStyle='#f2d49b';x.font='600 46px Fredoka, sans-serif';x.fillText('Découvre le monde.',84,240);
+ x.fillStyle='#fff';x.font='800 44px Nunito, sans-serif';
+ const top=c.top.length>34?c.top.slice(0,33)+'…':c.top;x.fillText(top,80,520);
+ x.font='700 230px Fredoka, sans-serif';x.fillText(c.of===0?String(c.sc):`${c.sc}/${c.of||10}`,72,760);
+ if(c.t){x.font='800 52px Nunito, sans-serif';x.fillText(`en ${fmtT(c.t)}`,84,840)}
+ const r=(c.res||[]).slice(0,20),sz=r.length>10?60:76,gap=12;
+ r.forEach((ok,i)=>{const row=Math.floor(i/10),col=i%10;x.fillStyle=ok?'#1fae6b':'#ff6447';const X=84+col*(sz+gap),Y=900+row*(sz+gap);x.beginPath();x.roundRect?x.roundRect(X,Y,sz,sz,14):x.rect(X,Y,sz,sz);x.fill()});
+ x.fillStyle='#ff6447';x.beginPath();x.roundRect?x.roundRect(80,1130,920,120,60):x.rect(80,1130,920,120);x.fill();
+ x.fillStyle='#fff';x.textAlign='center';let fs=50;const ct='Relève le défi · '+c.cta;do{x.font=`800 ${fs}px Nunito, sans-serif`;fs-=2}while(x.measureText(ct).width>860&&fs>26);x.fillText(ct,540,1206);
+ x.font='700 34px Nunito, sans-serif';x.globalAlpha=.85;x.fillText(BASE.replace(/^https?:\/\//,'').replace(/\/$/,''),540,1300);
+ return cv;
+}
+let SH=null;
+function openShare(o){
+ SH=o;$('shT').textContent=o.title||'Partager';$('shP').textContent=o.text.split('\n')[0];
+ const full=o.text+'\n'+o.url,e=encodeURIComponent;
+ const L=[['WhatsApp',`https://wa.me/?text=${e(full)}`],['Telegram',`https://t.me/share/url?url=${e(o.url)}&text=${e(o.text)}`],['X',`https://twitter.com/intent/tweet?text=${e(o.text)}&url=${e(o.url)}`],['Facebook',`https://www.facebook.com/sharer/sharer.php?u=${e(o.url)}`],['SMS',`sms:?&body=${e(full)}`],['E-mail',`mailto:?subject=${e('Orbalia, relève le défi')}&body=${e(full)}`]];
+ $('shLinks').innerHTML=L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+ $('shUrl').textContent=o.url;$('shCopyT').textContent='Copier le message';
+ $('shNative').classList.toggle('hide',!navigator.share);
+ const img=$('shImg');img.classList.add('hide');$('shImgTip').classList.add('hide');SH.blob=null;
+ if(o.card){(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{const cv=makeCard(o.card);cv.toBlob(b=>{if(!b)return;SH.blob=b;if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=img.src=URL.createObjectURL(b);img.classList.remove('hide');$('shImgTip').classList.remove('hide')},'image/png')})}
+ $('shSheet').classList.remove('hide');
+}
+$('shNative').onclick=async()=>{const o=SH;try{const f=o.blob?new File([o.blob],'orbalia.png',{type:'image/png'}):null;
+ if(f&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:o.text+'\n'+o.url});else await navigator.share({title:'Orbalia',text:o.text,url:o.url})}catch(e){}};
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(SH.text+'\n'+SH.url);$('shCopyT').textContent='Copié !'}catch(e){const r=document.createRange();r.selectNodeContents($('shUrl'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('shCopyT').textContent='Sélectionne le lien ci-dessous'}};
+$('shareApp').onclick=()=>openShare({title:'Partager Orbalia',text:'Je joue à Orbalia, un jeu pour découvrir le monde : drapeaux, capitales, pays, mers et fleuves. Viens me battre :',url:BASE});
+
+/* sheets génériques */
+document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-close]'))sh.classList.add('hide')}));
+
+/* pseudo */
+let afterName=null;
+function askName(then){afterName=then||null;$('nmIn').value=S.name||'';$('nmSheet').classList.remove('hide');setTimeout(()=>$('nmIn').focus(),50)}
+$('nmForm').addEventListener('submit',e=>{e.preventDefault();S.name=$('nmIn').value.trim().slice(0,16);save();$('nmSheet').classList.add('hide');const f=afterName;afterName=null;if(f&&S.name)f()});
+$('nameBtn').onclick=()=>askName();
+
+/* défi entre amis */
+$('duelBtn').onclick=()=>{if(!flagsReady())return toast('Les drapeaux arrivent, encore un instant…');
+ const go=()=>{$('dlModes').innerHTML=['mix',...MODES.map(m=>m.id)].map(m=>`<button class="big${m==='mix'?' pri':''}" data-dm="${m}">${m==='mix'?ICON.pays.replace('<svg','<svg style="color:#fff"'):ICON[m]}<span><b>${MNAME[m]}</b><small>${m==='mix'?'Un peu de tout : le plus équitable':'Difficulté '+DNAME[S.diff]}</small></span></button>`).join('');$('dlSheet').classList.remove('hide')};
+ S.name?go():askName(go)};
+$('dlModes').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b)return;$('dlSheet').classList.add('hide');startGame(b.dataset.dm,false,{seed:newSeed(),diff:S.diff,kind:'defi'})});
+let PEND=null;
+function showIncoming(d){PEND=d;$('chT').textContent=`${d.n} te défie !`;$('chP').textContent=`${MNAME[d.m]}, difficulté ${DNAME[d.d]} : ${d.sc}/10 en ${fmtT(d.t)}. Tu auras exactement les mêmes questions. À égalité de score, le plus rapide gagne.`;$('chSheet').classList.remove('hide')}
+$('chGo').onclick=()=>{$('chSheet').classList.add('hide');const d=PEND;if(!d)return;startGame(d.m,false,{seed:d.s,diff:d.d,kind:'defi',opp:{n:d.n,sc:d.sc,t:d.t}})};
+
+/* défi du jour */
+function playDaily(){if(!flagsReady())return toast('Les drapeaux arrivent, encore un instant…');
+ const n=dayIdx();if(S.daily&&S.daily.n===n){G={kind:'jour',m:'mix',res:S.daily.res};openShare(resultShare());return}
+ startGame('mix',false,{seed:hashStr('orbalia-jour-'+n),diff:1,kind:'jour'})}
+$('dayBtn').onclick=playDaily;
+
+/* trophées */
+const BADGES=[
+ ['b1','Premier cap','Terminer une partie',()=>S.cnt.games>=1,'#1fae6b'],
+ ['b2','Sans-faute','Une partie parfaite',()=>S.cnt.perfect>=1,'#ffc23d'],
+ ['b3','Combo ×10','10 bonnes réponses d\'affilée',()=>S.cnt.combo>=10,'#ff6447'],
+ ['b4','Trois jours','Série de 3 jours',()=>S.streak>=3,'#ff8a3d'],
+ ['b5','Semaine pleine','Série de 7 jours',()=>S.streak>=7,'#ff6447'],
+ ['b6','Loup de mer','Série de 30 jours',()=>S.streak>=30,'#c0392b'],
+ ['b7','Tour du monde','Jouer les 6 modes',()=>['flag','cap','pays','ocean','mer','fleuve'].every(m=>S.cnt.modes[m]),'#2b6fd6'],
+ ['b8','Ambassadeur','Envoyer un défi à un ami',()=>S.cnt.sent>=1,'#7a5af0'],
+ ['b9','Duelliste','Gagner un défi d\'ami',()=>S.cnt.wins>=1,'#7a5af0'],
+ ['b10','Rendez-vous','Faire un défi du jour',()=>S.cnt.daily>=1,'#ff6447'],
+ ['b11','Habitué','10 défis du jour',()=>S.cnt.daily>=10,'#e0a21a'],
+ ['b12','Éclair','15 bonnes réponses en chrono',()=>S.cnt.chrono>=15,'#0d9aa6'],
+ ['b13','Capitaine','Atteindre le niveau 6',()=>lvl(S.xp).n>=6,'#0d7a83'],
+ ['b14','Cartographe','100 notions maîtrisées',()=>Object.values(S.box).reduce((a,o)=>a+Object.values(o).filter(v=>v.b>=3).length,0)>=100,'#13292d']
+];
+const medal=c=>`<svg viewBox="0 0 40 40"><path d="M12 2h6l3 9-6 2zM28 2h-6l-3 9 6 2z" fill="${c}" opacity=".7"/><circle cx="20" cy="25" r="12" fill="${c}"/><path d="M20 18l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff"/></svg>`;
+function checkBadges(){const nw=BADGES.filter(b=>!S.bd[b[0]]&&b[3]());for(const b of nw){S.bd[b[0]]=dayNum();addXp(25)}save();nw.forEach((b,i)=>setTimeout(()=>toast(`Trophée débloqué : ${b[1]} (+25 XP)`,medal(b[4])),i*2600))}
+let TT=null;
+function toast(t,ic){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=(ic||'')+`<span>${esc(t)}</span>`;document.body.appendChild(d);clearTimeout(TT);TT=setTimeout(()=>d.remove(),2400)}
+
+function renderSocial(){
+ const n=dayIdx(),done=S.daily&&S.daily.n===n;
+ $('dayN').textContent=`Défi du jour n°${n}`;
+ $('dayT').textContent=done?`${S.daily.sc}/10 en ${fmtT(S.daily.t)}`:'10 questions, les mêmes pour tout le monde';
+ $('dayS').textContent=done?'Fait ! Touche pour partager ta grille. Nouvelle grille demain.':'Un seul essai par jour. Compare ta grille avec tes amis.';
+ $('dayDots').innerHTML=Array.from({length:10},(_,i)=>`<i class="${done?(S.daily.res[i]?'o':'k'):''}"></i>`).join('');
+ const got=BADGES.filter(b=>S.bd[b[0]]).length;$('bdCount').textContent=`${got} / ${BADGES.length}`;
+ $('badges').innerHTML=BADGES.map(b=>`<div class="bd${S.bd[b[0]]?'':' off'}">${medal(b[4])}<b>${b[1]}</b><small>${b[2]}</small></div>`).join('');
+ const h=S.hist.filter(r=>r.k==='defi').slice(0,6);$('histBox').classList.toggle('hide',!h.length);
+ $('hist').innerHTML=h.map(r=>{const o=r.opp,w=o?beats(r.sc,r.t,o.sc,o.t):null;const eq=o&&o.sc===r.sc&&o.t===r.t;return `<div><span>${o?'Contre '+esc(o.n):'Défi envoyé'} · ${MNAME[r.m]}</span><em class="${w===null||eq?'':w?'w':'l'}">${r.sc}/10${o?' – '+o.sc+'/10':''}</em></div>`}).join('');
+}
+
+/* installation (PWA) */
+let DEFER=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;$('installBtn').classList.remove('hide')});
+$('installBtn').onclick=async()=>{if(!DEFER)return;DEFER.prompt();try{await DEFER.userChoice}catch(e){}DEFER=null;$('installBtn').classList.add('hide')};
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+
+function handleHash(){
+ const h=location.hash.slice(1);if(!h)return;
+ if(h==='jour'){playDaily()}
+ else if(h.startsWith('defi-')){const d=readDefi(h.slice(5));if(d)showIncoming(d)}
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+}
+addEventListener('hashchange',()=>{if(flagsReady())handleHash()});
+
 /* ---------- boot ---------- */
 renderHome();
 async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(u);const tot=+r.headers.get('content-length')||0;const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('load').textContent=`Chargement ${label}… ${(n/1024|0)} Ko${tot?' / '+(tot/1024|0)+' Ko':''}`}const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))}
@@ -597,7 +866,7 @@ async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(
   GG=Globe($('gglobe'),380);GG.setWorld();
   renderHome();
   FL=await getJSON('flags.json','des drapeaux');
-  $('load').remove();renderHome();
+  $('load').remove();renderHome();handleHash();
  }catch(e){$('load').textContent='Impossible de charger les données. Recharge la page.'}
 })();
 }
