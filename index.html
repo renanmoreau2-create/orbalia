@@ -136,6 +136,15 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
   </style>
   <button class="explo" id="exBtn"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0a5f67" stroke="#f2d49b" stroke-width="3"/><path d="M14 22c6-6 14-4 16 1s-3 8 2 11 2 10-4 12-12-2-14-8 4-9 0-16zM38 14c5 0 11 4 12 9s-4 5-7 3-7-8-5-12zM44 38c4 1 6 6 3 10s-7 2-7-2 1-9 4-8z" fill="#f2d49b"/><circle cx="46" cy="46" r="9" fill="#ff6447" stroke="#fff" stroke-width="2.5"/><path d="M52 52l6 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span><b id="exT">Découverte libre</b><small id="exSub">Fais tourner le globe, touche un pays : tout s'affiche</small></span><em id="exN"></em></button>
   <div class="uni" role="group" aria-label="Terrain de jeu"><button id="uW" aria-pressed="true">Le monde</button><button id="uF" aria-pressed="false">J'explore la France</button></div>
+  <style>
+  .pdj{width:100%;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px 14px;margin:-4px 0 18px;box-shadow:0 4px 0 var(--line)}
+  .pdj .fl43{width:76px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .pdj small{display:block;font-weight:800;font-size:12px;color:var(--coral)}
+  .pdj b{font-family:Fredoka;font-weight:600;font-size:21px;display:block;line-height:1.1}
+  .pdj span span{color:var(--mute);font-size:14px}
+  .pdj em{font-style:normal;font-weight:800;font-size:14px;color:var(--sea)}
+  </style>
+  <button class="pdj hide" id="pdj"></button>
   <div class="sec"><h2 id="secT">Choisis ton exploration</h2><span style="color:var(--mute);font-size:14px">L'anneau = part maîtrisée</span></div>
   <div id="modes"></div>
   <div id="contBox"><div class="lab">Continents (drapeaux, capitales, pays, fleuves)</div>
@@ -248,6 +257,12 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 .stage{margin-top:14px;background:var(--sea2);border-radius:24px;position:relative;overflow:hidden;display:grid;place-items:center;min-height:200px}
 #gglobe{width:min(100%,380px);aspect-ratio:1;display:block}
 .fl43{display:block;aspect-ratio:4/3;overflow:hidden;background:#fff}.fl43 svg{width:100%;height:100%;display:block}
+.stage.map{background:#8cc8ef}
+.qn{margin:14px 2px -8px;font-size:13px;font-weight:800;color:var(--mute);text-transform:none}
+.skip{display:block;margin:12px auto 0;padding:10px 18px;min-height:44px;border-radius:12px;font-weight:800;color:var(--mute);background:transparent}
+.fls{display:inline-block;width:30px;margin-right:9px;vertical-align:-5px;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12)}.fls .fl43{width:30px}
+.tapbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 10px 10px 16px;font-weight:700}
+.tapbar .tv{border-radius:14px;padding:12px 18px;min-height:50px;font-weight:800}.tapbar .tv:disabled{opacity:.45}
 #vis{width:100%;display:grid;place-items:center}#vis:empty{display:none}
 .flagbig{width:min(78%,300px);border-radius:10px;margin:28px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #fmap{width:100%;max-width:440px;display:block}
@@ -285,8 +300,10 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 <section id="game" class="hide">
   <div class="gtop"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="prog"><span id="pf"></span></div><div class="combo" id="combo"></div><div class="timer hide" id="tm"></div></div>
   <div class="stage" id="stage"><svg id="gglobe" viewBox="0 0 380 380"></svg><svg id="fmap" class="hide" viewBox="0 0 440 400"></svg><div id="vis"></div><div class="capc hide" id="capc"><span id="capT"></span></div><div class="zc" id="gzc"><button data-z="in" aria-label="Zoomer">+</button><button data-z="out" aria-label="Dézoomer">−</button></div></div>
+  <div class="qn" id="qn"></div>
   <div class="q" id="qt"></div>
   <div id="ch"></div>
+  <button class="skip" id="skipB">Passer la question</button>
   <div id="fb" class="hide"><div><h3 id="fbT"></h3><p id="fbP"></p></div><div class="fbb"><button class="say" id="sayB" aria-label="Écouter le nom"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="next">Continuer</button></div></div>
 </section>
 
@@ -307,7 +324,7 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 </style>
 <style>
 #explore{max-width:760px;margin:auto;padding:12px 16px 30px}
-.exs{margin-top:12px;min-height:0;touch-action:none}
+.exs{margin-top:12px;min-height:0;touch-action:none;background:#8cc8ef}
 #exGl,#exFr{width:100%;max-width:520px;display:block;cursor:grab;touch-action:none}
 .exhint{position:absolute;left:12px;bottom:10px;right:64px;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
 .lays{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
@@ -600,9 +617,16 @@ function build(m,x,o){
   if(inv)return T('Quel est le drapeau de ce pays ?',{t:'word',h:esc(x.n),s:CONT[x.ct]},x.c,[x,...distract(m,x,y=>y.c)].map(y=>({k:y.c,flag:y.c})),fact,{ansLabel:x.n});
   return T('À quel pays appartient ce drapeau ?',{t:'flag',c:x.c},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact)}
  if(m==='cap'){const fact=`${x.cap} est la capitale de ${x.n}.${x.note?' '+x.note:''}`;Q.label=`${x.n} → ${x.cap}`;
-  if(inv)return T('De quel pays est-ce la capitale ?',{t:'word',h:esc(x.cap),s:'capitale'},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact);
+  if(inv)return T('De quel pays est-ce la capitale ?',{t:'word',h:esc(x.cap),s:'capitale'},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),fact,{flagCh:rk===0});
   return T('Quelle est sa capitale ?',{t:'word',h:esc(x.n),s:CONT[x.ct],flag:x.c},x.cap,opt([x,...distract(m,x,y=>y.cap)],y=>y.cap),fact)}
- if(m==='pays')return T('Quel est ce pays ?',{t:'globe',country:x.num},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`);
+ const tapOK=!G||!G.chrono;const tap=tapOK&&!inv&&['pays','fr-dep','fr-reg','fr-ville'].includes(m)&&(G&&G.seed?R()<.3:R()<[.25,.4,.5,.5][rk]);
+ if(tap){
+  if(m==='pays')return T(`Où se trouve ${x.n} ?`,{t:'globe',view:CONTV[x.ct]},x.n,[],`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`,{tap:'country'});
+  if(m==='fr-dep')return T(rk<=1?`Où se trouve ${x.n} (${x.c}) ?`:`Où se trouve ${x.n} ?`,{t:'fr'},x.n,[],`${x.c} · ${x.n} · préfecture ${x.pref} · ${x.rn}.`,{tap:'dep'});
+  if(m==='fr-reg')return T(`Où se trouve la région ${x.n} ?`,{t:'fr'},x.n,[],`${x.n} : chef-lieu ${x.cl}.`,{tap:'reg'});
+  if(m==='fr-ville')return T(`Où se trouve ${x.n} ?`,{t:'fr'},x.n,[],`${x.n} : ${nf(x.pop)} habitants, ${x.dn} (${x.d}).`,{tap:'pt'});
+ }
+ if(m==='pays')return T('Quel est ce pays ?',{t:'globe',country:x.num},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),`${x.n} · capitale ${x.cap} · ${CONT[x.ct]}`,{flagCh:rk===0});
  if(m==='ocean'){const p=rnd(x.pts);return T('Quel océan est marqué ?',{t:'globe',pt:p,r:62},x.id,shuf(OCEANS).filter(y=>y!==x).slice(0,Math.min(nCh(m),5)-1).concat([x]).map(y=>({k:y.id})),x.f,{label:x.n})}
  if(m==='mer')return T('Quelle étendue d\'eau est marquée ?',{t:'globe',pt:x.p,r:24},x.n,opt([x,...distract(m,x,y=>y.n)],y=>y.n),x.f+(x.o!=='—'?` (océan ${x.o})`:''));
  if(m==='fleuve'){const fact=`${x.f} ${nf(x.len)} km · se jette dans ${x.mouth} · ${x.cs}.`;
@@ -649,12 +673,13 @@ function Globe(svg,size,opt){
  const proj=d3.geoOrthographic().translate([W/2,W/2]).clipAngle(90).precision(.4);
  const path=d3.geoPath(proj),base=W/2-6;
  const uid='g'+Math.random().toString(36).slice(2,7);
- g.html(`<defs><radialGradient id="${uid}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3fc6c9"/><stop offset=".6" stop-color="#0d7a83"/><stop offset="1" stop-color="#053e46"/></radialGradient><filter id="${uid}f"><feGaussianBlur stdDeviation="3"/></filter></defs>`);
+ g.html(`<defs><radialGradient id="${uid}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#bfe4fb"/><stop offset=".55" stop-color="#6db3ea"/><stop offset="1" stop-color="#2f6fae"/></radialGradient><filter id="${uid}f"><feGaussianBlur stdDeviation="3"/></filter></defs>`);
  const sph=g.append('path').attr('fill',`url(#${uid})`);
- const grat=g.append('path').attr('fill','none').attr('stroke','rgba(255,255,255,.14)').attr('stroke-width',.7);
- const land=g.append('path').attr('fill','#f2d49b').attr('stroke','#c99f5a').attr('stroke-width',.5);
- const hl2=g.append('path').attr('fill','#7d8a8c').attr('stroke','#fff').attr('stroke-width',1).attr('opacity',.9);
- const hl=g.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',1.2);
+ const grat=g.append('path').attr('fill','none').attr('stroke','rgba(255,255,255,.28)').attr('stroke-width',.7);
+ const land=g.append('path').attr('fill','#f7f4ec').attr('stroke','#b9b1a0').attr('stroke-width',.5);
+ const landC=g.append('g');
+ const hl2=g.append('path').attr('fill','#7d8a8c').attr('stroke','#fff').attr('stroke-width',1.2).attr('opacity',.95);
+ const hl=g.append('path').attr('fill','#ff8a3d').attr('stroke','#fff').attr('stroke-width',1.4);
  const lyR=g.append('path').attr('fill','none').attr('stroke','#2b6fd6').attr('stroke-width',2).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.85);
  const glow=g.append('path').attr('fill','none').attr('stroke','#9ff3ff').attr('stroke-width',9).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.6).attr('filter',`url(#${uid}f)`);
  const line=g.append('path').attr('fill','none').attr('stroke','#1b55d8').attr('stroke-width',4).attr('stroke-linecap','round').attr('stroke-linejoin','round');
@@ -662,12 +687,13 @@ function Globe(svg,size,opt){
  const ring=g.append('path').attr('fill','rgba(255,100,71,.25)').attr('stroke','#ff6447').attr('stroke-width',3);
  const dot=g.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',2.5);
  const gr=d3.geoGraticule10();
- let rot=[-10,-25,0],k=1,cur={},timer=null,spin=null,landAll=null,LY={},MK=[];
+ let rot=[-10,-25,0],k=1,cur={},timer=null,spin=null,landAll=null,LY={},MK=[],cPaths=null;
  const vis=p=>d3.geoDistance(p,[-rot[0],-rot[1]])<Math.PI/2-.02;
  function draw(){
   proj.rotate(rot).scale(base*k);
-  sph.attr('d',path({type:'Sphere'}));grat.attr('d',path(gr));land.attr('d',landAll?path(landAll):null);
-  hl.attr('d',cur.f?path(cur.f):null);hl2.attr('d',cur.f2?path(cur.f2):null);
+  sph.attr('d',path({type:'Sphere'}));grat.attr('d',path(gr));
+  if(cPaths)cPaths.attr('d',f=>path(f));else land.attr('d',landAll?path(landAll):null);
+  hl.attr('d',cur.f?path(cur.f):null).attr('fill',cur.col||'#ff8a3d');hl2.attr('d',cur.f2?path(cur.f2):null).attr('fill',cur.c2||'#7d8a8c');
   const ls=cur.line?{type:'LineString',coordinates:cur.line}:null;glow.attr('d',ls?path(ls):null);line.attr('d',ls?path(ls):null);
   lyR.attr('d',LY.rivers?path({type:'MultiLineString',coordinates:RIVERS.map(r=>r.line)}):null);
   MK=[];let h='';
@@ -676,6 +702,7 @@ function Globe(svg,size,opt){
   if(LY.peaks)add(WPEAKS,'peak','tri','#6b5a4a');
   if(LY.rivers)for(const r of RIVERS){const m=r.line[Math.floor(r.line.length/2)];if(vis(m)){const [x,y]=proj(m);MK.push({x,y,kind:'fleuve',it:r})}}
   if(cur.sel&&vis(cur.sel)){const [x,y]=proj(cur.sel);h+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#ff6447" stroke-width="3"/>`}
+  for(const l of cur.lb||[]){if(!vis(l.p))continue;const [x,y]=proj(l.p);h+=`<text x="${x}" y="${y-9}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="${l.c||'#13292d'}" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(l.t)}</text><circle cx="${x}" cy="${y}" r="3.5" fill="${l.c||'#13292d'}" stroke="#fff" stroke-width="1.5"/>`}
   lyM.html(h);
   if(cur.pt){const t=(Date.now()%1600)/1600;ring.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*(.5+t*.8))())).attr('opacity',1-t);dot.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*.28)()))}
   else{ring.attr('d',null);dot.attr('d',null)}
@@ -689,11 +716,13 @@ function Globe(svg,size,opt){
  }
  function go(o){
   if(spin){spin.stop();spin=null}
-  cur={f:o.f||null,line:o.line||null,pt:o.pt||null,pr:Math.max(1.2,(o.r||20)/9),sel:o.sel||null};
+  cur={f:o.f||null,col:o.col,line:o.line||null,pt:o.pt||null,pr:Math.max(1.2,(o.r||20)/9),sel:o.sel||null,lb:o.lb||[]};
   const c=o.center,r=o.r||30;
   anim([-c[0],-c[1],0],Math.max(1,(W*.4)/(base*Math.sin(Math.min(r,89)*Math.PI/180))));
  }
- function mark2(f){cur.f2=f;draw()}
+ function mark2(f,c){cur.f2=f;cur.c2=c;draw()}
+ function paint(f,c){cur.f=f;cur.col=c;draw()}
+ function label(p,t,c){(cur.lb=cur.lb||[]).push({p,t,c});draw()}
  function idle(){cur={};if(timer){timer.stop();timer=null}k=1;if(spin)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw();return}spin=d3.timer(()=>{rot=[rot[0]+.15,-18,0];draw()})}
  function zoomBy(f){if(spin){spin.stop();spin=null}const tk=Math.max(.8,Math.min(16,k*f));if(timer&&cur.pt){k=tk;return}anim(rot.slice(),tk)}
  function reset(){cur.f2=null;anim([rot[0],-20,0],1)}
@@ -709,15 +738,20 @@ function Globe(svg,size,opt){
    const f=WORLD.features.find(f=>d3.geoContains(f,p));opt.onPick(f?{kind:'country',f,p}:{kind:'ocean',p})});
  }
  draw();
- return{go,idle,setWorld(){landAll=WORLD;draw()},draw,stop,mark2,zoomBy,reset,
+ return{go,idle,setWorld(){landAll=WORLD;if(opt.colored){land.attr('d',null);cPaths=landC.selectAll('path').data(WORLD.features).join('path').attr('fill',f=>COLW[f.id]||'#f7f4ec').attr('stroke','#fff').attr('stroke-width',.6)}draw()},draw,stop,mark2,paint,label,zoomBy,reset,
   layers(l){LY=l;draw()},select(f,p){cur.f=f;cur.sel=p||null;draw()}};
 }
 function bigPoly(f){if(f.geometry.type!=='MultiPolygon')return f;let best=null,ba=-1;for(const p of f.geometry.coordinates){const ff={type:'Polygon',coordinates:p},a=d3.geoArea(ff);if(a>ba){ba=a;best=ff}}return best}
 function globeFor(gl,v){
  if(v.country){const f=FEAT[v.country],bp=bigPoly(f),a=d3.geoArea(bp),ang=Math.sqrt(a/Math.PI)*180/Math.PI;gl.go({f,center:d3.geoCentroid(bp),r:Math.max(12,Math.min(70,ang*3.2))})}
  else if(v.line){const ls={type:'LineString',coordinates:v.line},c=d3.geoCentroid(ls),r=Math.max(...v.line.map(p=>d3.geoDistance(c,p)))*180/Math.PI;gl.go({line:v.line,center:c,r:Math.max(10,r*1.5)})}
+ else if(v.view)gl.go({center:v.view[0],r:v.view[1]});
  else gl.go({pt:v.pt,center:v.pt,r:v.r});
 }
+let COLW={},COLF={},CBYN={};
+const PAL=['#f9d56e','#a8d98a','#f5a97f','#c7aef0','#f29bb2','#8fd3c3','#ffc48a'];
+function colorize(ids,nb){const out={};const ord=ids.slice().sort((a,b)=>(nb[b]||[]).length-(nb[a]||[]).length);for(const id of ord){const used=new Set((nb[id]||[]).map(n=>out[n]));let i=(id.charCodeAt(id.length-1)||0)%PAL.length;for(let t=0;t<PAL.length&&used.has(PAL[i]);t++)i=(i+1)%PAL.length;out[id]=PAL[i]}return out}
+const CONTV={EU:[[15,50],28],AS:[[95,32],48],AF:[[20,3],42],NA:[[-95,35],42],SA:[[-60,-18],36],OC:[[145,-22],36]};
 
 /* ---------- carte de France (zoom, déplacement, couches, sélection) ---------- */
 const DOMS=['971','972','973','974','976'],DOMN={'971':'Guadeloupe','972':'Martinique','973':'Guyane','974':'La Réunion','976':'Mayotte'};
@@ -733,14 +767,14 @@ function FMap(svg,W,H,opt){
  const pathFor=f=>{const c=f.id||'';return ins[c]?ins[c].path:pathM};
  const root=g.append('g');
  const NS='vector-effect:non-scaling-stroke';
- if(WORLD)root.append('path').attr('d',pathM({type:'FeatureCollection',features:WORLD.features.filter(f=>f.id!=='250')})).attr('fill','rgba(242,212,155,.38)').attr('stroke','rgba(201,159,90,.6)').attr('stroke-width',.6).attr('style',NS);
+ if(WORLD)root.append('path').attr('d',pathM({type:'FeatureCollection',features:WORLD.features.filter(f=>f.id!=='250')})).attr('fill','#e6e1d5').attr('stroke','#c4bca9').attr('stroke-width',.6).attr('style',NS);
  const ib=root.append('g');
  DOMS.forEach(c=>{const [x,y,w,h]=ins[c].box;ib.append('rect').attr('x',x).attr('y',y).attr('width',w).attr('height',h).attr('rx',8).attr('fill','rgba(255,255,255,.08)').attr('stroke','rgba(255,255,255,.35)').attr('style',NS);ib.append('text').attr('x',x+5).attr('y',y+11).attr('fill','rgba(255,255,255,.75)').attr('font-size',8.5).attr('font-family','Nunito').attr('font-weight',800).text(DOMN[c])});
  const deps=root.append('g');
- for(const f of FRD_all())deps.append('path').attr('d',pathFor(f)(f)).attr('fill','#f2d49b').attr('stroke','#c99f5a').attr('stroke-width',.6).attr('style',NS);
- root.append('path').attr('d',pathM(FRMESH)).attr('fill','none').attr('stroke','#8a6a3a').attr('stroke-width',1.5).attr('style',NS);
+ for(const f of FRD_all())deps.append('path').attr('d',pathFor(f)(f)).attr('fill',opt.colored?(COLF[f.id]||'#fbf8f1'):'#fbf8f1').attr('stroke',opt.colored?'#fff':'#b9ae98').attr('stroke-width',.7).attr('style',NS);
+ root.append('path').attr('d',pathM(FRMESH)).attr('fill','none').attr('stroke','#5b5145').attr('stroke-width',1.5).attr('style',NS);
  const hl2=root.append('path').attr('fill','#7d8a8c').attr('stroke','#fff').attr('stroke-width',1.4).attr('style',NS);
- const hl=root.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',1.6).attr('style',NS);
+ const hl=root.append('path').attr('fill','#ff8a3d').attr('stroke','#fff').attr('stroke-width',1.8).attr('style',NS);
  const lyR=root.append('path').attr('fill','none').attr('stroke','#2b6fd6').attr('stroke-width',1.8).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.85).attr('style',NS);
  const zone=root.append('circle').attr('fill','rgba(255,100,71,.28)').attr('stroke','#ff6447').attr('stroke-width',2).attr('stroke-dasharray','5 4').attr('style',NS);
  const glow=root.append('path').attr('fill','none').attr('stroke','#9ff3ff').attr('stroke-width',8).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.55).attr('style',NS);
@@ -748,7 +782,7 @@ function FMap(svg,W,H,opt){
  const lyM=root.append('g');
  const ring=root.append('circle').attr('fill','none').attr('stroke','#ff6447').attr('stroke-width',2.5).attr('style',NS);
  const dot=root.append('circle').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',2).attr('style',NS);
- let K=1,P=null,LY={},MK=[];
+ let K=1,P=null,LY={},MK=[];const lbG=root.append('g');
  const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  function drawLayers(){
   lyR.attr('d',LY.rivers?pathM({type:'MultiLineString',coordinates:FR.rivers.map(r=>r.line)}):null);
@@ -765,13 +799,13 @@ function FMap(svg,W,H,opt){
  if(opt.onPick)g.on('click',ev=>{const t=d3.zoomTransform(svg),[sx,sy]=d3.pointer(ev,svg),[x,y]=t.invert([sx,sy]);
   let best=null,bd=14/K;for(const m of MK){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;best=m}}
   if(best)return opt.onPick({kind:best.kind,it:best.it});
-  for(const c of DOMS){const [bx0,by0,bw0,bh0]=ins[c].box;if(x>=bx0&&x<=bx0+bw0&&y>=by0&&y<=by0+bh0)return opt.onPick({kind:'dep',f:FRD[c]})}
-  const p=pm.invert([x,y]);const f=p&&metro.find(f=>d3.geoContains(f,p));opt.onPick(f?{kind:'dep',f}:null)});
- function clear(){hl.attr('d',null);hl2.attr('d',null);line.attr('d',null);glow.attr('d',null);ring.attr('r',0);dot.attr('r',0);zone.attr('r',0);ring.selectAll('animate').remove();P=null}
+  for(const c of DOMS){const [bx0,by0,bw0,bh0]=ins[c].box;if(x>=bx0&&x<=bx0+bw0&&y>=by0&&y<=by0+bh0)return opt.onPick({kind:'dep',f:FRD[c],p:ins[c].p.invert([x,y])})}
+  const p=pm.invert([x,y]);const f=p&&metro.find(f=>d3.geoContains(f,p));opt.onPick(f?{kind:'dep',f,p}:{kind:'none',p})});
+ function clear(){lbG.html('');hl.attr('fill','#ff8a3d');hl2.attr('fill','#7d8a8c');hl.attr('d',null);hl2.attr('d',null);line.attr('d',null);glow.attr('d',null);ring.attr('r',0);dot.attr('r',0);zone.attr('r',0);ring.selectAll('animate').remove();P=null}
  function go(o){
   clear();let box=null;
   const grow=(b,bb)=>b?[[Math.min(b[0][0],bb[0][0]),Math.min(b[0][1],bb[0][1])],[Math.max(b[1][0],bb[1][0]),Math.max(b[1][1],bb[1][1])]]:bb;
-  if(o.f){const pth=pathFor(o.f);hl.attr('d',pth(o.f));box=grow(box,pth.bounds(o.f))}
+  if(o.f){const pth=pathFor(o.f);hl.attr('d',pth(o.f)).attr('fill',o.col||'#ff8a3d');box=grow(box,pth.bounds(o.f))}
   if(o.line){const ls={type:'LineString',coordinates:o.line};line.attr('d',pathM(ls));glow.attr('d',pathM(ls));box=grow(box,pathM.bounds(ls))}
   if(o.pt){P=projFor(o.pt)(o.pt);box=grow(box,[[P[0]-1,P[1]-1],[P[0]+1,P[1]+1]])}
   const ctx=o.ctx??.42;let k=1,tx=0,ty=0;
@@ -790,10 +824,13 @@ function FMap(svg,W,H,opt){
   else if(v.pt)go({pt:v.pt,zone:v.zone,ctx:v.zone?.6:.5});
   else go({whole:1});
  }
- function mark2(f){hl2.attr('d',f?pathFor(f)(f):null)}
+ function mark2(f,c){hl2.attr('d',f?pathFor(f)(f):null).attr('fill',c||'#7d8a8c')}
+ function paint(f,c){hl.attr('d',f?pathFor(f)(f):null).attr('fill',c||'#ff8a3d')}
+ function label(p,t,c){const [x,y]=projFor(p)(p),s=1/Math.max(1,K);lbG.append('circle').attr('cx',x).attr('cy',y).attr('r',3.5*s).attr('fill',c||'#13292d').attr('stroke','#fff').attr('stroke-width',1.4*s);lbG.append('text').attr('x',x).attr('y',y-8*s).attr('text-anchor','middle').attr('font-family','Nunito,sans-serif').attr('font-weight',800).attr('font-size',13*s).attr('fill',c||'#13292d').attr('stroke','#fff').attr('stroke-width',3.5*s).attr('paint-order','stroke').text(t)}
+ function dotAt(p){P=p?projFor(p)(p):null;if(P)dot.attr('cx',P[0]).attr('cy',P[1]).attr('r',5.5/K);else dot.attr('r',0)}
  function zoomBy(f){g.transition().duration(300).call(z.scaleBy,f)}
  function reset(){hl2.attr('d',null);g.transition().duration(500).call(z.transform,d3.zoomIdentity)}
- return{go,show,clear,mark2,zoomBy,reset,stop(){},layers(l){LY=l;drawLayers()},select(f,p){hl.attr('d',f?pathFor(f)(f):null);if(p){P=projFor(p)(p);dot.attr('cx',P[0]).attr('cy',P[1]).attr('r',5.5/K)}else{P=null;dot.attr('r',0)}}};
+ return{go,show,clear,mark2,paint,label,dotAt,zoomBy,reset,getK:()=>K,stop(){},layers(l){LY=l;drawLayers()},select(f,p){hl.attr('d',f?pathFor(f)(f):null);if(p){P=projFor(p)(p);dot.attr('cx',P[0]).attr('cy',P[1]).attr('r',5.5/K)}else{P=null;dot.attr('r',0)}}};
 }
 const FRD_all=()=>Object.values(FRD);
 
@@ -820,6 +857,7 @@ function renderHome(){
  $('ranks').innerHTML=`<button class="rkb" data-r="auto" aria-pressed="${S.auto}">${rankIcon(1,'#0d7a83')}<span><b>Cap automatique</b><small>Ton rang monte ou descend selon tes résultats, mode par mode</small></span></button>`+RANKS.map((r,i)=>`<button class="rkb" data-r="${i}" aria-pressed="${!S.auto&&S.diff===i}">${rankIcon(i,r.c)}<span><b>${r.n}</b><small>${r.d}</small></span></button>`).join('');
  $('diffs').innerHTML=`<button class="opt" id="snd" aria-pressed="${!!S.snd}">Son ${S.snd?'activé':'coupé'}</button>`;
  {const w=S.uni==='w',n=Object.keys(((S.seen||{})[S.uni])||{}).length;$('exT').textContent=w?'Découverte libre':'Découverte de la France';$('exSub').textContent=w?'Fais tourner le globe, touche un pays : tout s\'affiche':'Touche un département : préfecture, rivières, voisins…';$('exN').textContent=ready()?`${n} / ${w?C.length:FR.deps.length}`:''}
+ if(ready()&&S.uni==='w'){const pool=C.filter(c=>c.tier<=3&&c.num&&FEAT[c.num]),c=pool[hashStr('pdj'+dayIdx())%pool.length];$('pdj').dataset.n=c.num;$('pdj').innerHTML=`${flagHTML(c.c)}<span><small>Pays du jour</small><b>${esc(c.n)}</b><span>Capitale : ${esc(c.cap)} · ${CONT[c.ct]}</span></span><em>Découvrir</em>`;$('pdj').classList.remove('hide')}else $('pdj').classList.add('hide');
  renderSocial();
 }
 $('uW').onclick=()=>{S.uni='w';save();renderHome()};$('uF').onclick=()=>{S.uni='f';save();renderHome()};
@@ -854,7 +892,7 @@ function startGame(m,chrono,opt){
 }
 function showVis(Q){
  const v=Q.vis,gs=$('gglobe'),fm=$('fmap'),vs=$('vis'),cc=$('capc');$('gzc').classList.toggle('hide',v.t!=='globe'&&v.t!=='fr');
- gs.classList.toggle('hide',v.t!=='globe');fm.classList.toggle('hide',v.t!=='fr');cc.classList.add('hide');vs.innerHTML='';
+ $('stage').classList.toggle('map',v.t==='globe'||v.t==='fr');gs.classList.toggle('hide',v.t!=='globe');fm.classList.toggle('hide',v.t!=='fr');cc.classList.add('hide');vs.innerHTML='';
  if(v.t==='globe')globeFor(GG,v);
  else if(v.t==='fr'){FM.show(v);const cap=v.cap||v.word;if(cap){$('capT').textContent=cap;cc.classList.remove('hide')}}
  else vs.innerHTML=v.t==='flag'?flagHTML(v.c,'flagbig'):`<div class="word">${v.flag?flagHTML(v.flag):''}<span>${v.h}</span><small>${esc(v.s||'')}</small></div>`;
@@ -863,7 +901,9 @@ function next(){
  $('fb').classList.add('hide');
  if(!G.queue.length){if(G.chrono)G.queue=shuf(items(G.m)).map(x=>({x,re:0}));else return finish()}
  const it=G.queue.shift();G.cur=it.q||build(G.m,it.x);G.cur.re=it.re;G.lock=false;G.joker=false;
- const Q=G.cur;$('qt').textContent=Q.q;showVis(Q);
+ const Q=G.cur;$('qt').textContent=Q.q;showVis(Q);G.sel=null;
+ $('qn').textContent=G.chrono?`Défi chrono · ${G.ok} bonne${G.ok>1?'s':''} réponse${G.ok>1?'s':''}`:`Question ${Math.min(G.done+1,G.total)} sur ${G.total}`;$('skipB').classList.remove('hide');
+ if(Q.tap){$('ch').style.gridTemplateColumns='1fr';$('ch').innerHTML=`<div class="tapbar"><span id="tapMsg">Touche la carte pour placer ta réponse.</span><button class="tv" id="tapOk" disabled>Valider</button></div>`;$('pf').style.width=(Math.min(1,G.done/G.total)*100)+'%';return}
  const typed=Q.rk===3&&!G.chrono&&!Q.ch.some(c=>c.flag);
  if(typed)$('ch').innerHTML=`<form class="typ" id="typF" autocomplete="off"><input id="typI" placeholder="Ta réponse" aria-label="Ta réponse" enterkeyhint="done"><div class="row"><button class="tv" type="submit">Valider</button><button class="tj" type="button" id="joker">Joker : 4 choix</button></div></form>`;
  else renderChoices(Q);
@@ -873,15 +913,17 @@ function next(){
  $('combo').textContent=G.combo>=2?'×'+G.combo:'';
 }
 function renderChoices(Q,lim){const ch=lim?shuf(Q.ch.filter(c=>c.k===Q.ans).concat(shuf(Q.ch.filter(c=>c.k!==Q.ans)).slice(0,lim-1))):Q.ch;Q.shown=ch;
- $('ch').innerHTML=ch.map((c,i)=>c.flag?`<button class="c fl" data-i="${i}" aria-label="Drapeau ${i+1}">${flagHTML(c.flag)}</button>`:`<button class="c" data-i="${i}">${esc(c.k)}</button>`).join('');
+ $('ch').innerHTML=ch.map((c,i)=>{const fc=Q.flagCh&&CBYN[c.k];return c.flag?`<button class="c fl" data-i="${i}" aria-label="Drapeau ${i+1}">${flagHTML(c.flag)}</button>`:`<button class="c" data-i="${i}">${fc?`<span class="fls">${flagHTML(fc)}</span>`:''}${esc(c.k)}</button>`}).join('');
  $('ch').style.gridTemplateColumns=ch.length===3&&!ch[0].flag?'1fr':''}
 $('ch').addEventListener('submit',e=>{e.preventDefault();if(G.lock)return;const v=$('typI').value;if(!v.trim())return;answer(typedOK(v,G.cur.ans),null,v)});
 $('ch').addEventListener('click',e=>{
  if(e.target.id==='joker'){G.joker=true;renderChoices(G.cur,4);return}
+ if(e.target.closest('#tapOk')){if(!G.lock&&G.sel)tapCheck(G.sel);return}
  const b=e.target.closest('.c');if(!b||G.lock)return;const Q=G.cur;answer((Q.shown||Q.ch)[+b.dataset.i].k===Q.ans,b);
 });
-function answer(ok,b,typed){
- G.lock=true;const Q=G.cur;
+function answer(ok,b,typed,ex){
+ ex=ex||{};G.lock=true;const Q=G.cur;$('skipB').classList.add('hide');
+ if(ex.skip&&!Q.tap){const sh=Q.shown||Q.ch;[...$('ch').children].forEach((el,i)=>{if(sh[i]&&sh[i].k===Q.ans)el.classList.add('ok');else el.classList.add('dim')})}
  if(b){const sh=Q.shown||Q.ch;[...$('ch').children].forEach((el,i)=>{if(sh[i].k===Q.ans)el.classList.add('ok');else if(el!==b)el.classList.add('dim')});if(!ok)b.classList.add('bad')}
  else{const i=$('typI');if(i){i.disabled=true;i.style.borderColor=ok?'var(--ok)':'var(--bad)'}}
  beep(ok);
@@ -898,7 +940,12 @@ function answer(ok,b,typed){
   if(Q.m==='pays'){const c=C.find(x=>x.n===k);f=c&&FEAT[c.num];if(f)GG.mark2(f)}
   else if(Q.vis.t==='fr'&&Q.m==='fr-dep'&&!Q.vis.hideUntil){const d=FR.deps.find(x=>x.n===k);f=d&&FRD[d.c];if(f)FM.mark2(f)}
   else if(Q.vis.t==='fr'&&Q.m==='fr-reg'&&Q.ans===Q.x.n){const r=FR.regions.find(x=>x.n===k);f=r&&FRG[r.c];if(f)FM.mark2(f)}
-  if(f)pick=` Ton choix, ${k}, est en gris.`}
+  if(f){pick=` Ton choix, ${k}, est en gris.`;const cp=d3.geoCentroid(bigPoly(f));Q.m==='pays'?GG.label(cp,k,'#5b6466'):FM.label(cp,k,'#5b6466')}}
+ if(!Q.tap){const okc='#1fae6b';
+  if(Q.m==='pays'&&Q.vis.country){const f=FEAT[Q.x.num];if(ok)GG.paint(f,okc);GG.label(d3.geoCentroid(bigPoly(f)),Q.x.n,'#13803f')}
+  else if(Q.m==='fr-dep'&&Q.vis.t==='fr'&&!Q.vis.hideUntil){const f=FRD[Q.x.c];if(ok)FM.paint(f,okc);FM.label(d3.geoCentroid(f),Q.x.n,'#13803f')}
+  else if(Q.m==='fr-reg'&&Q.vis.reg){const f=FRG[Q.x.c];if(ok)FM.paint(f,okc);FM.label(d3.geoCentroid(f),Q.x.n,'#13803f')}}
+ if(ex.msg)pick=' '+ex.msg;
  $('fb').className=ok?'ok':'bad';
  $('fbT').textContent=ok?(typed&&norm(typed)!==norm(A)?`Accepté : ${A}`:['Exact !','Bien vu !','Parfait !','Bonne escale !','Cap tenu !'][Math.random()*5|0]):`Raté : c'était ${A}`;
  $('fbP').textContent=Q.fact+(pick&&!/[.!?]$/.test(Q.fact)?'.':'')+pick;$('fb').classList.remove('hide');
@@ -906,6 +953,32 @@ function answer(ok,b,typed){
  if(ok){clearTimeout(G.to);G.to=setTimeout(()=>{if(!$('game').classList.contains('hide')&&G.lock)next()},G.chrono?700:1700)}
  $('next').focus({preventScroll:true});
 }
+
+function selName(sel,Q){if(Q.tap==='country'){const c=C.find(x=>x.num===sel.f.id);return c?c.n:(TERR[sel.f.id]||[sel.f.properties.name])[0]}if(Q.tap==='dep'){const d=FR.deps.find(x=>x.c===sel.f.id);return d?d.n:''}if(Q.tap==='reg'){const r=FR.regions.find(x=>x.c===sel.reg);return r?r.n:''}return ''}
+function quizPick(o){
+ if(!G||!G.cur||!G.cur.tap||G.lock||$('game').classList.contains('hide')||!o)return;
+ const Q=G.cur;
+ if(Q.tap==='country'){if(o.kind!=='country')return;G.sel={f:o.f,p:o.p};GG.paint(o.f,'#ffd166')}
+ else if(Q.tap==='dep'){if(o.kind!=='dep')return;G.sel={f:o.f,p:o.p};FM.paint(o.f,'#ffd166')}
+ else if(Q.tap==='reg'){if(o.kind!=='dep')return;const d=FR.deps.find(x=>x.c===o.f.id);if(!d)return;G.sel={reg:d.r,f:FRG[d.r],p:o.p};FM.paint(FRG[d.r],'#ffd166')}
+ else{if(!o.p)return;G.sel={p:o.p};FM.dotAt(o.p)}
+ const b=$('tapOk');if(b)b.disabled=false;const m=$('tapMsg');if(m)m.textContent='Choix posé. Valide, ou touche ailleurs pour corriger.';
+}
+function tapCheck(sel){
+ const Q=G.cur,x=Q.x,okc='#1fae6b',bad='#e5484d';let ok=false,km=0,tgt=null,tp=null;
+ if(Q.tap==='country'){tgt=FEAT[x.num];tp=d3.geoCentroid(bigPoly(tgt));ok=!!sel&&sel.f.id===x.num}
+ else if(Q.tap==='dep'){tgt=FRD[x.c];tp=d3.geoCentroid(tgt);ok=!!sel&&sel.f.id===x.c}
+ else if(Q.tap==='reg'){tgt=FRG[x.c];tp=d3.geoCentroid(tgt);ok=!!sel&&sel.reg===x.c}
+ else{tp=x.p;if(sel){km=d3.geoDistance(sel.p,x.p)*6371;ok=km<=[80,50,35,25][Q.rk]}}
+ if(sel&&Q.tap!=='pt'&&!ok){const sp=d3.geoCentroid(Q.tap==='country'?bigPoly(sel.f):sel.f);km=d3.geoDistance(sp,tp)*6371}
+ if(Q.tap==='country'){const a=d3.geoArea(bigPoly(tgt)),ang=Math.sqrt(a/Math.PI)*180/Math.PI;GG.go({f:tgt,col:okc,center:tp,r:Math.max(14,Math.min(70,ang*3.2+(km?km/111*.6:0))),lb:[{p:tp,t:x.n,c:'#13803f'}]});if(sel&&!ok){GG.mark2(sel.f,bad);GG.label(d3.geoCentroid(bigPoly(sel.f)),selName(sel,Q),'#b4232a')}}
+ else if(Q.tap==='pt'){FM.go({pt:x.p,keep:1});FM.label(x.p,x.n,'#13803f');if(sel)FM.label(sel.p,'Ton choix','#b4232a')}
+ else{FM.paint(tgt,okc);FM.label(tp,x.n,'#13803f');if(sel&&!ok){FM.mark2(sel.f,bad);FM.label(d3.geoCentroid(sel.f),selName(sel,Q),'#b4232a')}}
+ const msg=!sel?'':ok?(Q.tap==='pt'?`Précision : ${Math.round(km)} km.`:''):`Ton choix (en rouge) est à ${nf(Math.round(km))} km de la bonne réponse.`;
+ $('ch').innerHTML='';
+ answer(ok,null,null,{msg});
+}
+$('skipB').onclick=()=>{if(!G||G.lock)return;if(G.cur.tap)return tapCheck(null);answer(false,null,null,{skip:1})};
 $('next').onclick=()=>{clearTimeout(G.to);next()};
 $('sayB').onclick=()=>{const Q=G.cur;say(Q.ansLabel||Q.ans)};
 $('gzc').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const f=b.dataset.z==='in'?1.5:1/1.5;if(!$('gglobe').classList.contains('hide'))GG.zoomBy(f);else FM.zoomBy(f)});
@@ -1189,8 +1262,8 @@ S.seen=S.seen||{w:{},f:{}};S.exL=S.exL||{w:{rivers:1,peaks:1,seas:0},f:{cities:1
 const LAYN={w:[['rivers','Fleuves'],['seas','Mers'],['peaks','Grands sommets']],f:[['cities','Villes'],['rivers','Cours d\'eau'],['mount','Montagnes et sites'],['coast','Côtes, îles et lacs']]};
 function openExplore(u){
  EX.u=u||S.uni;show('explore');
- if(!EX.gl){EX.gl=Globe($('exGl'),420,{interactive:1,onPick:pickW});EX.gl.setWorld()}
- if(!EX.fm){EX.fm=FMap($('exFr'),440,400,{onPick:pickF})}
+ if(!EX.gl){EX.gl=Globe($('exGl'),420,{interactive:1,colored:1,onPick:pickW});EX.gl.setWorld()}
+ if(!EX.fm){EX.fm=FMap($('exFr'),440,400,{onPick:pickF,colored:1})}
  exRender();
 }
 function exRender(){
@@ -1210,6 +1283,7 @@ $('zIn').onclick=()=>(EX.u==='w'?EX.gl:EX.fm).zoomBy(1.5);
 $('zOut').onclick=()=>(EX.u==='w'?EX.gl:EX.fm).zoomBy(1/1.5);
 $('zRe').onclick=()=>{(EX.u==='w'?EX.gl:EX.fm).reset();if(EX.u==='f')EX.fm.select(null)};
 $('exQuit').onclick=()=>show('home');
+$('pdj').onclick=()=>{if(!ready())return;openExplore('w');const f=FEAT[$('pdj').dataset.n];if(f)setTimeout(()=>countryCard(f),60)};
 $('exBtn').onclick=()=>{if(!ready())return toast('Chargement des cartes, encore un instant…');openExplore(S.uni)};
 const chips=(arr,attr)=>arr.length?arr.map(([k,v])=>`<button class="chipl" ${attr}="${esc(k)}">${esc(v)}</button>`).join(''):'—';
 const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
@@ -1251,7 +1325,7 @@ function pickW(o){
   if(oc){EX.gl.go({pt:o.p,center:o.p,r:60});return card(`<div><h3>${esc(oc.n[0].toUpperCase()+oc.n.slice(1))}</h3><div class="sub">Océan</div></div>`,'',oc.f,oc.n,oc.n)}}
 }
 function pickF(o){
- if(!o)return;
+ if(!o||o.kind==='none')return;
  if(o.kind==='dep'){const d=FR.deps.find(x=>x.c===o.f.id);if(!d)return;seen('f',d.c);EX.fm.select(o.f,d.pp);
   const reg=FR.regions.find(r=>r.c===d.r);
   const sp=FR.sp.filter(x=>x.d===d.c).map(x=>x.n);
@@ -1277,20 +1351,21 @@ renderHome();
 async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('load').textContent=`Chargement ${label}… ${(n/1024|0)} Ko`}const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))}
 (async()=>{
  try{
-  C=await getJSON('countries.json','des pays');C.forEach(c=>c.tier=ctier(c.c));
+  C=await getJSON('countries.json','des pays');C.forEach(c=>{c.tier=ctier(c.c);CBYN[c.n]=c.c});
   const w=await getJSON('world.json','du globe');
-  const ids=w.objects.countries.geometries.map(g=>g.id==null?'x-'+g.properties.name:g.id);topojson.neighbors(w.objects.countries.geometries).forEach((n,i)=>NBW[ids[i]]=n.map(j=>ids[j]));
+  const ids=w.objects.countries.geometries.map(g=>g.id==null?'x-'+g.properties.name:g.id);topojson.neighbors(w.objects.countries.geometries).forEach((n,i)=>NBW[ids[i]]=n.map(j=>ids[j]));COLW=colorize(ids,NBW);
   const fc=topojson.feature(w,w.objects.countries);WORLD=fc;for(const f of fc.features){if(f.id==null)f.id='x-'+f.properties.name;FEAT[f.id]=f}
-  HG=Globe($('hglobe'),300);HG.setWorld();HG.idle();
-  GG=Globe($('gglobe'),380,{interactive:1});GG.setWorld();
+  HG=Globe($('hglobe'),300,{colored:1});HG.setWorld();HG.idle();
+  GG=Globe($('gglobe'),380,{interactive:1,onPick:o=>quizPick(o)});GG.setWorld();
   FR=await getJSON('france.json','de la France');
   FRT=await getJSON('france-map.json','de la carte de France');
   const fd=topojson.feature(FRT,FRT.objects.deps);for(const f of fd.features){f.id=f.properties.code;FRD[f.id]=f}
   for(const r of FR.regions)FRG[r.c]=topojson.merge(FRT,FRT.objects.deps.geometries.filter(g=>g.properties.reg===r.c));
   for(const r of FR.regions){FRG[r.c]={type:'Feature',id:(FR.deps.find(d=>d.r===r.c&&d.c.length===3)||{}).c||'',geometry:FRG[r.c]}}
   {const gs=FRT.objects.deps.geometries;topojson.neighbors(gs).forEach((n,i)=>NBF[gs[i].properties.code]=n.map(j=>gs[j].properties.code))}
+  COLF=colorize(Object.keys(NBF),NBF);
   FRMESH=topojson.mesh(FRT,FRT.objects.deps,(a,b)=>a!==b&&a.properties.reg!==b.properties.reg);
-  FM=FMap($('fmap'),440,400);
+  FM=FMap($('fmap'),440,400,{onPick:o=>quizPick(o)});
   renderHome();
   FL=await getJSON('flags.json','des drapeaux');
   $('load').remove();renderHome();if(!S.onb&&!location.hash)$('onb').classList.remove('hide');handleHash();

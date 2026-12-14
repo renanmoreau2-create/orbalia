@@ -35,3 +35,7 @@ Données : [découpage administratif Etalab](https://github.com/etalab/decoupage
 ## Niveaux d'expédition
 
 Mousse (grands repères, 3 choix), Navigateur (tout, 4 choix), Cartographe (détails, 6 choix voisins), Géographe d'exception (réponse à écrire, joker à 4 choix pour la moitié des XP). Le cap automatique promeut ou rétrograde mode par mode selon les 20 dernières réponses.
+
+## Réponse sur la carte
+
+Pays, départements, régions et villes peuvent aussi se jouer en touchant la carte : sélection, validation, puis bonne réponse en vert, choix en rouge et distance en kilomètres. Cartes colorées en exploration (coloriage par voisinage), sobres en quiz, étiquettes après chaque réponse, petits drapeaux dans les réponses au rang Mousse, bouton Passer, Pays du jour.
