@@ -126,6 +126,15 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
   .rkb b{font-family:Fredoka;font-weight:600;font-size:17px;display:block}
   .rkb small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
   </style>
+  <style>
+  .explo{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--sea);color:#fff;border-radius:22px;padding:14px 16px;margin-bottom:16px;box-shadow:0 5px 0 #075a61}
+  .explo:active{transform:translateY(3px);box-shadow:0 2px 0 #075a61}
+  .explo svg{width:64px;height:64px}
+  .explo b{font-family:Fredoka;font-weight:600;font-size:22px;display:block;line-height:1.1}
+  .explo small{font-size:14px;opacity:.92}
+  .explo em{font-style:normal;font-weight:800;background:rgba(0,0,0,.2);border-radius:99px;padding:4px 10px;font-size:13px;white-space:nowrap}
+  </style>
+  <button class="explo" id="exBtn"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0a5f67" stroke="#f2d49b" stroke-width="3"/><path d="M14 22c6-6 14-4 16 1s-3 8 2 11 2 10-4 12-12-2-14-8 4-9 0-16zM38 14c5 0 11 4 12 9s-4 5-7 3-7-8-5-12zM44 38c4 1 6 6 3 10s-7 2-7-2 1-9 4-8z" fill="#f2d49b"/><circle cx="46" cy="46" r="9" fill="#ff6447" stroke="#fff" stroke-width="2.5"/><path d="M52 52l6 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span><b id="exT">Découverte libre</b><small id="exSub">Fais tourner le globe, touche un pays : tout s'affiche</small></span><em id="exN"></em></button>
   <div class="uni" role="group" aria-label="Terrain de jeu"><button id="uW" aria-pressed="true">Le monde</button><button id="uF" aria-pressed="false">J'explore la France</button></div>
   <div class="sec"><h2 id="secT">Choisis ton exploration</h2><span style="color:var(--mute);font-size:14px">L'anneau = part maîtrisée</span></div>
   <div id="modes"></div>
@@ -134,7 +143,7 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
   <div class="lab">Niveau d'expédition</div>
   <div class="ranks" id="ranks"></div>
   <div class="opts" id="diffs" style="margin-top:12px"></div>
-  <div class="tip"><b>Comment Orbalia te fait progresser.</b> Chaque notion vit dans une boîte de 0 à 5. Une bonne réponse la fait monter et l'espace dans le temps (1, 2, 4, 8, 16 jours) ; une erreur la renvoie en boîte 0 et elle revient 3 questions plus tard. Avec le cap automatique, ton rang suit tes résultats mode par mode : plus de 85 % de réussite et tu es promu, moins de 45 % et tu consolides au rang d'avant.</div>
+  <div class="tip"><b>Pourquoi ça marche.</b> Ta mémoire oublie vite, surtout dans les heures et les jours qui suivent un apprentissage : c'est la courbe de l'oubli, mesurée par Hermann Ebbinghaus dès 1885. La parade, c'est de revoir au bon moment, juste avant d'oublier. Orbalia le fait pour toi. Tu découvres que la capitale de l'Australie est Canberra ? La question revient demain, puis dans 2, 4, 8 et 16 jours : à chaque bonne réponse, le rappel s'éloigne. Une erreur ? Elle revient trois questions plus tard, et le cycle repart de zéro. Les nouveautés arrivent par trois ou quatre pour ne pas surcharger ta mémoire, et une notion est acquise après trois rappels réussis d'affilée. Avec le cap automatique, ton rang suit aussi tes résultats : plus de 85 % de réussite et tu es promu, moins de 45 % et tu consolides au rang d'avant.</div>
   <style>
   #badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
   .bd{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:4px;justify-items:center;text-align:center}
@@ -265,6 +274,8 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 #fb.bad{background:color-mix(in srgb,var(--bad) 14%,var(--bg));border:2px solid var(--bad)}
 #fb h3{font-size:20px;font-weight:600}
 #fb p{margin:4px 0 0;font-size:15px}
+.fbb{display:flex;gap:8px;align-items:center}.say{width:48px;height:48px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;flex:none}.say svg{width:24px;height:24px}
+.zc{position:absolute;right:10px;bottom:10px;display:grid;gap:6px;z-index:3}.zc button{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.92);color:#13292d;font:800 24px/1 Nunito;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #next{background:var(--coral);color:#fff;border-radius:14px;padding:12px 18px;font-weight:800;min-height:48px;box-shadow:0 4px 0 #c4442c}
 .pop{position:absolute;top:14px;right:16px;font-family:Fredoka;font-weight:700;color:var(--gold);font-size:24px;animation:pop .9s forwards;pointer-events:none}
 @keyframes pop{from{transform:translateY(10px);opacity:0}30%{opacity:1}to{transform:translateY(-30px);opacity:0}}
@@ -272,10 +283,10 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 </style>
 <section id="game" class="hide">
   <div class="gtop"><button class="x" id="quit" aria-label="Quitter">✕</button><div class="prog"><span id="pf"></span></div><div class="combo" id="combo"></div><div class="timer hide" id="tm"></div></div>
-  <div class="stage" id="stage"><svg id="gglobe" viewBox="0 0 380 380"></svg><svg id="fmap" class="hide" viewBox="0 0 440 400"></svg><div id="vis"></div><div class="capc hide" id="capc"><span id="capT"></span></div></div>
+  <div class="stage" id="stage"><svg id="gglobe" viewBox="0 0 380 380"></svg><svg id="fmap" class="hide" viewBox="0 0 440 400"></svg><div id="vis"></div><div class="capc hide" id="capc"><span id="capT"></span></div><div class="zc" id="gzc"><button data-z="in" aria-label="Zoomer">+</button><button data-z="out" aria-label="Dézoomer">−</button></div></div>
   <div class="q" id="qt"></div>
   <div id="ch"></div>
-  <div id="fb" class="hide"><div><h3 id="fbT"></h3><p id="fbP"></p></div><button id="next">Continuer</button></div>
+  <div id="fb" class="hide"><div><h3 id="fbT"></h3><p id="fbP"></p></div><div class="fbb"><button class="say" id="sayB" aria-label="Écouter le nom"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="next">Continuer</button></div></div>
 </section>
 
 <style>
@@ -293,6 +304,43 @@ main{max-width:760px;margin:auto;padding:0 16px 40px}
 #lNo{background:var(--bad);box-shadow:0 4px 0 #a5282c}#lYes{background:var(--ok);box-shadow:0 4px 0 #13804e}
 #lFlip{width:100%;margin-top:16px;background:var(--coral);color:#fff;border-radius:16px;padding:14px;font-weight:800;min-height:56px;box-shadow:0 4px 0 #c4442c}
 </style>
+<style>
+#explore{max-width:760px;margin:auto;padding:12px 16px 30px}
+.exs{margin-top:12px;min-height:0;touch-action:none}
+#exGl,#exFr{width:100%;max-width:520px;display:block;cursor:grab;touch-action:none}
+.exhint{position:absolute;left:12px;bottom:10px;right:64px;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none}
+.lays{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.excard{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;animation:up .2s}
+.excard .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.excard .hd .fl43{width:72px;border-radius:6px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.excard .num{min-width:58px;height:44px;border-radius:10px;background:#e0a21a;color:#fff;display:grid;place-items:center;font:700 22px Fredoka;flex:none}
+.excard h3{font-size:26px;font-weight:600}
+.excard .sub{color:var(--mute);font-weight:700;font-size:14px}
+.excard dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:8px 0}
+.excard dt{color:var(--mute);font-weight:800;font-size:14px}
+.excard dd{margin:0;font-weight:700}
+.excard p{margin:8px 0}
+.exa{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.exa a,.exa button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:800;font-size:14px}
+.exa svg{width:18px;height:18px}
+.chipl{display:inline-block;margin:2px 4px 2px 0;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--sea) 14%,transparent);font-weight:700;font-size:14px;cursor:pointer;border:0;color:var(--ink)}
+</style>
+<section id="explore" class="hide">
+  <div class="gtop"><button class="x" id="exQuit" aria-label="Retour">✕</button><div class="uni" style="flex:1;margin:0"><button id="exW" aria-pressed="true">Le monde</button><button id="exF" aria-pressed="false">La France</button></div></div>
+  <div class="stage exs"><svg id="exGl" viewBox="0 0 420 420"></svg><svg id="exFr" class="hide" viewBox="0 0 440 400"></svg><div class="exhint" id="exHint">Fais glisser pour tourner, pince pour zoomer, touche un pays</div><div class="zc"><button id="zIn" aria-label="Zoomer">+</button><button id="zOut" aria-label="Dézoomer">−</button><button id="zRe" aria-label="Recentrer" style="font-size:18px">⟲</button></div></div>
+  <div class="lays" id="exLay"></div>
+  <div class="excard" id="exCard"></div>
+</section>
+
+<div class="sheet hide" id="onb"><div style="position:relative">
+  <h2>Bienvenue à bord</h2><p>Orbalia, c'est trois façons de découvrir le monde et la France.</p>
+  <div class="act">
+    <button class="big" data-o="ex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c3 3 3 16 0 19M12 2.5c-3 3-3 16 0 19"/></svg><span><b>Explorer librement</b><small>Fais tourner le globe et touche ce qui t'intrigue</small></span></button>
+    <button class="big pri" data-o="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg><span><b>Jouer tout de suite</b><small>Une partie de 10 questions, au rang Mousse</small></span></button>
+    <button class="big" data-o="close"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg><span><b>Voir tous les modes</b><small>Défi du jour, défis entre amis, France…</small></span></button>
+  </div>
+</div></div>
+
 <section id="learn" class="hide">
   <div class="gtop"><button class="x" id="lquit" aria-label="Quitter">✕</button><div class="prog"><span id="lpf"></span></div><div class="combo" id="lcount"></div></div>
   <div class="card" id="lcard"><div class="inner"><div class="face" id="lfront"></div><div class="face back" id="lback"></div></div></div>
@@ -593,8 +641,9 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
 function typedOK(inp,ans){const a=norm(inp),b=norm(ans);if(!a)return false;if(a===b)return true;const raw=String(ans).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');if(a===raw)return true;const tol=b.length>=9?2:b.length>=5?1:0;return lev(a,b)<=tol}
 
-/* ---------- globe ---------- */
-function Globe(svg,size){
+/* ---------- globe (rotation au doigt, pincement, couches, sélection) ---------- */
+function Globe(svg,size,opt){
+ opt=opt||{};
  const g=d3.select(svg),W=size;
  const proj=d3.geoOrthographic().translate([W/2,W/2]).clipAngle(90).precision(.4);
  const path=d3.geoPath(proj),base=W/2-6;
@@ -603,47 +652,77 @@ function Globe(svg,size){
  const sph=g.append('path').attr('fill',`url(#${uid})`);
  const grat=g.append('path').attr('fill','none').attr('stroke','rgba(255,255,255,.14)').attr('stroke-width',.7);
  const land=g.append('path').attr('fill','#f2d49b').attr('stroke','#c99f5a').attr('stroke-width',.5);
+ const hl2=g.append('path').attr('fill','#7d8a8c').attr('stroke','#fff').attr('stroke-width',1).attr('opacity',.9);
  const hl=g.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',1.2);
+ const lyR=g.append('path').attr('fill','none').attr('stroke','#2b6fd6').attr('stroke-width',2).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.85);
  const glow=g.append('path').attr('fill','none').attr('stroke','#9ff3ff').attr('stroke-width',9).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.6).attr('filter',`url(#${uid}f)`);
  const line=g.append('path').attr('fill','none').attr('stroke','#1b55d8').attr('stroke-width',4).attr('stroke-linecap','round').attr('stroke-linejoin','round');
+ const lyM=g.append('g');
  const ring=g.append('path').attr('fill','rgba(255,100,71,.25)').attr('stroke','#ff6447').attr('stroke-width',3);
  const dot=g.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',2.5);
  const gr=d3.geoGraticule10();
- let rot=[-10,-25,0],k=1,cur={},timer=null,spin=null,landAll=null;
+ let rot=[-10,-25,0],k=1,cur={},timer=null,spin=null,landAll=null,LY={},MK=[];
+ const vis=p=>d3.geoDistance(p,[-rot[0],-rot[1]])<Math.PI/2-.02;
  function draw(){
   proj.rotate(rot).scale(base*k);
   sph.attr('d',path({type:'Sphere'}));grat.attr('d',path(gr));land.attr('d',landAll?path(landAll):null);
-  hl.attr('d',cur.f?path(cur.f):null);
+  hl.attr('d',cur.f?path(cur.f):null);hl2.attr('d',cur.f2?path(cur.f2):null);
   const ls=cur.line?{type:'LineString',coordinates:cur.line}:null;glow.attr('d',ls?path(ls):null);line.attr('d',ls?path(ls):null);
+  lyR.attr('d',LY.rivers?path({type:'MultiLineString',coordinates:RIVERS.map(r=>r.line)}):null);
+  MK=[];let h='';
+  const add=(arr,kind,shape,col)=>{for(const it of arr){const p=it.p;if(!vis(p))continue;const [x,y]=proj(p);MK.push({x,y,kind,it});h+=shape==='tri'?`<path d="M${x} ${y-6}l5.5 9.5h-11z" fill="${col}" stroke="#fff" stroke-width="1.2"/>`:`<circle cx="${x}" cy="${y}" r="4.2" fill="${col}" stroke="#fff" stroke-width="1.4"/>`}};
+  if(LY.seas)add(SEAS,'mer','dot','#2b6fd6');
+  if(LY.peaks)add(WPEAKS,'peak','tri','#6b5a4a');
+  if(LY.rivers)for(const r of RIVERS){const m=r.line[Math.floor(r.line.length/2)];if(vis(m)){const [x,y]=proj(m);MK.push({x,y,kind:'fleuve',it:r})}}
+  if(cur.sel&&vis(cur.sel)){const [x,y]=proj(cur.sel);h+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#ff6447" stroke-width="3"/>`}
+  lyM.html(h);
   if(cur.pt){const t=(Date.now()%1600)/1600;ring.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*(.5+t*.8))())).attr('opacity',1-t);dot.attr('d',path(d3.geoCircle().center(cur.pt).radius(cur.pr*.28)()))}
   else{ring.attr('d',null);dot.attr('d',null)}
  }
  function stop(){if(timer){timer.stop();timer=null}if(spin){spin.stop();spin=null}}
- function go(o){
-  if(spin){spin.stop();spin=null}
-  cur={f:o.f||null,line:o.line||null,pt:o.pt||null,pr:Math.max(1.2,(o.r||20)/9)};
-  const c=o.center,r=o.r||30,tr=[-c[0],-c[1],0];
+ function anim(tr,tk,keep){
   while(tr[0]-rot[0]>180)tr[0]-=360;while(tr[0]-rot[0]<-180)tr[0]+=360;
-  const tk=Math.max(1,(W*.4)/(base*Math.sin(Math.min(r,89)*Math.PI/180)));
   const ir=d3.interpolate(rot,tr),ik=d3.interpolate(k,tk);
   if(timer)timer.stop();const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   timer=d3.timer(e=>{const t=reduce?1:Math.min(1,e/900),s=d3.easeCubicInOut(t);rot=ir(s);k=ik(s);draw();if(t>=1&&!cur.pt){timer.stop();timer=null}});
  }
+ function go(o){
+  if(spin){spin.stop();spin=null}
+  cur={f:o.f||null,line:o.line||null,pt:o.pt||null,pr:Math.max(1.2,(o.r||20)/9),sel:o.sel||null};
+  const c=o.center,r=o.r||30;
+  anim([-c[0],-c[1],0],Math.max(1,(W*.4)/(base*Math.sin(Math.min(r,89)*Math.PI/180))));
+ }
+ function mark2(f){cur.f2=f;draw()}
  function idle(){cur={};if(timer){timer.stop();timer=null}k=1;if(spin)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches){draw();return}spin=d3.timer(()=>{rot=[rot[0]+.15,-18,0];draw()})}
+ function zoomBy(f){if(spin){spin.stop();spin=null}const tk=Math.max(.8,Math.min(16,k*f));if(timer&&cur.pt){k=tk;return}anim(rot.slice(),tk)}
+ function reset(){cur.f2=null;anim([rot[0],-20,0],1)}
+ if(opt.interactive){
+  let last=d3.zoomIdentity;
+  const z=d3.zoom().scaleExtent([.05,50]).clickDistance(7).on('start',()=>{if(spin){spin.stop();spin=null}}).on('zoom',e=>{const t=e.transform;if(e.sourceEvent){if(timer&&!cur.pt){timer.stop();timer=null}
+   const dk=t.k/last.k;if(Math.abs(dk-1)>1e-4)k=Math.max(.8,Math.min(16,k*dk));else{const dx=t.x-last.x,dy=t.y-last.y;rot=[rot[0]+dx*.32/k,Math.max(-85,Math.min(85,rot[1]-dy*.32/k)),0]}draw()}last=t});
+  g.call(z).on('dblclick.zoom',null);
+  if(opt.onPick)g.on('click',ev=>{const [x,y]=d3.pointer(ev,svg);
+   let best=null,bd=15;for(const m of MK){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;best=m}}
+   if(best)return opt.onPick({kind:best.kind,it:best.it});
+   const p=proj.invert([x,y]);if(!p||Math.hypot(x-W/2,y-W/2)>base*k)return opt.onPick(null);
+   const f=WORLD.features.find(f=>d3.geoContains(f,p));opt.onPick(f?{kind:'country',f,p}:{kind:'ocean',p})});
+ }
  draw();
- return{go,idle,setWorld(){landAll=WORLD;draw()},draw,stop};
+ return{go,idle,setWorld(){landAll=WORLD;draw()},draw,stop,mark2,zoomBy,reset,
+  layers(l){LY=l;draw()},select(f,p){cur.f=f;cur.sel=p||null;draw()}};
 }
 function bigPoly(f){if(f.geometry.type!=='MultiPolygon')return f;let best=null,ba=-1;for(const p of f.geometry.coordinates){const ff={type:'Polygon',coordinates:p},a=d3.geoArea(ff);if(a>ba){ba=a;best=ff}}return best}
 function globeFor(gl,v){
- if(v.country){const f=FEAT[v.country],bp=bigPoly(f),a=d3.geoArea(bp),ang=Math.sqrt(a/Math.PI)*180/Math.PI;gl.go({f,center:d3.geoCentroid(bp),r:Math.max(9,Math.min(70,ang*2.6))})}
+ if(v.country){const f=FEAT[v.country],bp=bigPoly(f),a=d3.geoArea(bp),ang=Math.sqrt(a/Math.PI)*180/Math.PI;gl.go({f,center:d3.geoCentroid(bp),r:Math.max(12,Math.min(70,ang*3.2))})}
  else if(v.line){const ls={type:'LineString',coordinates:v.line},c=d3.geoCentroid(ls),r=Math.max(...v.line.map(p=>d3.geoDistance(c,p)))*180/Math.PI;gl.go({line:v.line,center:c,r:Math.max(10,r*1.5)})}
  else gl.go({pt:v.pt,center:v.pt,r:v.r});
 }
 
-/* ---------- carte de France ---------- */
+/* ---------- carte de France (zoom, déplacement, couches, sélection) ---------- */
 const DOMS=['971','972','973','974','976'],DOMN={'971':'Guadeloupe','972':'Martinique','973':'Guyane','974':'La Réunion','976':'Mayotte'};
-function FMap(svg,W,H){
- const g=d3.select(svg).attr('viewBox',`0 0 ${W} ${H}`);g.html('');
+function FMap(svg,W,H,opt){
+ opt=opt||{};
+ const g=d3.select(svg).attr('viewBox',`0 0 ${W} ${H}`);g.html('');g.on('.zoom',null).on('click',null);
  const metro=FRD_all().filter(f=>f.id.length<3);
  const pm=d3.geoConicConformal().parallels([44,49]).rotate([-3,0]).fitExtent([[W*.2,10],[W-10,H-10]],{type:'FeatureCollection',features:metro});
  const pathM=d3.geoPath(pm);
@@ -659,31 +738,49 @@ function FMap(svg,W,H){
  const deps=root.append('g');
  for(const f of FRD_all())deps.append('path').attr('d',pathFor(f)(f)).attr('fill','#f2d49b').attr('stroke','#c99f5a').attr('stroke-width',.6).attr('style',NS);
  root.append('path').attr('d',pathM(FRMESH)).attr('fill','none').attr('stroke','#8a6a3a').attr('stroke-width',1.5).attr('style',NS);
+ const hl2=root.append('path').attr('fill','#7d8a8c').attr('stroke','#fff').attr('stroke-width',1.4).attr('style',NS);
  const hl=root.append('path').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',1.6).attr('style',NS);
+ const lyR=root.append('path').attr('fill','none').attr('stroke','#2b6fd6').attr('stroke-width',1.8).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.85).attr('style',NS);
  const zone=root.append('circle').attr('fill','rgba(255,100,71,.28)').attr('stroke','#ff6447').attr('stroke-width',2).attr('stroke-dasharray','5 4').attr('style',NS);
  const glow=root.append('path').attr('fill','none').attr('stroke','#9ff3ff').attr('stroke-width',8).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('opacity',.55).attr('style',NS);
  const line=root.append('path').attr('fill','none').attr('stroke','#1b55d8').attr('stroke-width',3.5).attr('stroke-linecap','round').attr('stroke-linejoin','round').attr('style',NS);
+ const lyM=root.append('g');
  const ring=root.append('circle').attr('fill','none').attr('stroke','#ff6447').attr('stroke-width',2.5).attr('style',NS);
  const dot=root.append('circle').attr('fill','#ff6447').attr('stroke','#fff').attr('stroke-width',2).attr('style',NS);
- let K=1;
- function clear(){hl.attr('d',null);line.attr('d',null);glow.attr('d',null);ring.attr('r',0);dot.attr('r',0);zone.attr('r',0);ring.selectAll('animate').remove()}
+ let K=1,P=null,LY={},MK=[];
+ const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function drawLayers(){
+  lyR.attr('d',LY.rivers?pathM({type:'MultiLineString',coordinates:FR.rivers.map(r=>r.line)}):null);
+  MK=[];let h='';const s=1/K;
+  const add=(arr,kind,shape,col)=>{for(const it of arr){const [x,y]=projFor(it.p)(it.p);MK.push({x,y,kind,it});h+=shape==='tri'?`<path d="M${x} ${y-6*s}l${5.5*s} ${9.5*s}h${-11*s}z" fill="${col}" stroke="#fff" stroke-width="${1.2*s}"/>`:`<circle cx="${x}" cy="${y}" r="${(shape==='big'?4.6:3.6)*s}" fill="${col}" stroke="#fff" stroke-width="${1.2*s}"/>`}};
+  if(LY.cities)add(FR.cities.filter(c=>c.tier<=2||K>2.5),'ville','dot','#13292d');
+  if(LY.mount)add(FR.mount,'mont','tri','#6b5a4a');
+  if(LY.coast)add(FR.coast,'cote','big','#0d9aa6');
+  if(LY.rivers)for(const r of FR.rivers){const m=r.line[Math.floor(r.line.length/2)];const [x,y]=pm(m);MK.push({x,y,kind:'eau',it:r})}
+  lyM.html(h);
+ }
+ const z=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[W,H]]).clickDistance(7).on('zoom',e=>{const t=e.transform;root.attr('transform',t);K=t.k;if(P){dot.attr('r',5.5/K);ring.attr('r',6/K)}if(LY.cities||LY.mount||LY.coast)drawLayers()});
+ g.call(z).on('dblclick.zoom',null);
+ if(opt.onPick)g.on('click',ev=>{const t=d3.zoomTransform(svg),[sx,sy]=d3.pointer(ev,svg),[x,y]=t.invert([sx,sy]);
+  let best=null,bd=14/K;for(const m of MK){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;best=m}}
+  if(best)return opt.onPick({kind:best.kind,it:best.it});
+  for(const c of DOMS){const [bx0,by0,bw0,bh0]=ins[c].box;if(x>=bx0&&x<=bx0+bw0&&y>=by0&&y<=by0+bh0)return opt.onPick({kind:'dep',f:FRD[c]})}
+  const p=pm.invert([x,y]);const f=p&&metro.find(f=>d3.geoContains(f,p));opt.onPick(f?{kind:'dep',f}:null)});
+ function clear(){hl.attr('d',null);hl2.attr('d',null);line.attr('d',null);glow.attr('d',null);ring.attr('r',0);dot.attr('r',0);zone.attr('r',0);ring.selectAll('animate').remove();P=null}
  function go(o){
   clear();let box=null;
-  const grow=(b,p)=>{const bb=p;return b?[[Math.min(b[0][0],bb[0][0]),Math.min(b[0][1],bb[0][1])],[Math.max(b[1][0],bb[1][0]),Math.max(b[1][1],bb[1][1])]]:bb};
+  const grow=(b,bb)=>b?[[Math.min(b[0][0],bb[0][0]),Math.min(b[0][1],bb[0][1])],[Math.max(b[1][0],bb[1][0]),Math.max(b[1][1],bb[1][1])]]:bb;
   if(o.f){const pth=pathFor(o.f);hl.attr('d',pth(o.f));box=grow(box,pth.bounds(o.f))}
   if(o.line){const ls={type:'LineString',coordinates:o.line};line.attr('d',pathM(ls));glow.attr('d',pathM(ls));box=grow(box,pathM.bounds(ls))}
-  let P=null;
   if(o.pt){P=projFor(o.pt)(o.pt);box=grow(box,[[P[0]-1,P[1]-1],[P[0]+1,P[1]+1]])}
-  const ctx=o.ctx??.42;
-  let k=1,tx=0,ty=0;
-  if(box&&!o.whole){let [[x0,y0],[x1,y1]]=box;const cx=(x0+x1)/2,cy=(y0+y1)/2;const w=Math.max(x1-x0,W*ctx),h=Math.max(y1-y0,H*ctx);k=Math.max(1,Math.min(7,.86*W/w,.86*H/h));tx=W/2-k*cx;ty=H/2-k*cy;
-   tx=Math.min(0,Math.max(W-W*k,tx));ty=Math.min(0,Math.max(H-H*k,ty))}
-  K=k;
-  if(P){dot.attr('cx',P[0]).attr('cy',P[1]).attr('r',5.5/k);ring.attr('cx',P[0]).attr('cy',P[1]).attr('r',6/k);
-   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){ring.append('animate').attr('attributeName','r').attr('values',`${6/k};${18/k}`).attr('dur','1.6s').attr('repeatCount','indefinite');ring.append('animate').attr('attributeName','opacity').attr('values','1;0').attr('dur','1.6s').attr('repeatCount','indefinite')}
+  const ctx=o.ctx??.42;let k=1,tx=0,ty=0;
+  if(box&&!o.whole){const [[x0,y0],[x1,y1]]=box,cx=(x0+x1)/2,cy=(y0+y1)/2,w=Math.max(x1-x0,W*ctx),h=Math.max(y1-y0,H*ctx);k=Math.max(1,Math.min(7,.86*W/w,.86*H/h));tx=W/2-k*cx;ty=H/2-k*cy}
+  const t=d3.zoomIdentity.translate(tx,ty).scale(k);
+  if(o.keep){}else if(reduce())g.call(z.transform,t);else g.transition().duration(750).ease(d3.easeCubicInOut).call(z.transform,t);
+  const kk=o.keep?K:k;
+  if(P){dot.attr('cx',P[0]).attr('cy',P[1]).attr('r',5.5/kk);ring.attr('cx',P[0]).attr('cy',P[1]).attr('r',6/kk);
+   if(!reduce()){ring.append('animate').attr('attributeName','opacity').attr('values','1;0.15;1').attr('dur','1.6s').attr('repeatCount','indefinite')}
    if(o.zone)zone.attr('cx',P[0]).attr('cy',P[1]).attr('r',26)}
-  const tf=`translate(${tx},${ty}) scale(${k})`;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)root.attr('transform',tf);else root.transition().duration(750).ease(d3.easeCubicInOut).attr('transform',tf);
  }
  function show(v){
   if(v.reg)go({f:FRG[v.reg],ctx:.55,pt:v.pt});
@@ -692,7 +789,10 @@ function FMap(svg,W,H){
   else if(v.pt)go({pt:v.pt,zone:v.zone,ctx:v.zone?.6:.5});
   else go({whole:1});
  }
- return{go,show,clear};
+ function mark2(f){hl2.attr('d',f?pathFor(f)(f):null)}
+ function zoomBy(f){g.transition().duration(300).call(z.scaleBy,f)}
+ function reset(){hl2.attr('d',null);g.transition().duration(500).call(z.transform,d3.zoomIdentity)}
+ return{go,show,clear,mark2,zoomBy,reset,stop(){},layers(l){LY=l;drawLayers()},select(f,p){hl.attr('d',f?pathFor(f)(f):null);if(p){P=projFor(p)(p);dot.attr('cx',P[0]).attr('cy',P[1]).attr('r',5.5/K)}else{P=null;dot.attr('r',0)}}};
 }
 const FRD_all=()=>Object.values(FRD);
 
@@ -718,6 +818,7 @@ function renderHome(){
  $('conts').innerHTML=Object.entries(CONT).map(([k,v])=>`<button class="opt" data-c="${k}" aria-pressed="${S.cont.includes(k)}">${v}</button>`).join('');
  $('ranks').innerHTML=`<button class="rkb" data-r="auto" aria-pressed="${S.auto}">${rankIcon(1,'#0d7a83')}<span><b>Cap automatique</b><small>Ton rang monte ou descend selon tes résultats, mode par mode</small></span></button>`+RANKS.map((r,i)=>`<button class="rkb" data-r="${i}" aria-pressed="${!S.auto&&S.diff===i}">${rankIcon(i,r.c)}<span><b>${r.n}</b><small>${r.d}</small></span></button>`).join('');
  $('diffs').innerHTML=`<button class="opt" id="snd" aria-pressed="${!!S.snd}">Son ${S.snd?'activé':'coupé'}</button>`;
+ {const w=S.uni==='w',n=Object.keys(((S.seen||{})[S.uni])||{}).length;$('exT').textContent=w?'Découverte libre':'Découverte de la France';$('exSub').textContent=w?'Fais tourner le globe, touche un pays : tout s\'affiche':'Touche un département : préfecture, rivières, voisins…';$('exN').textContent=ready()?`${n} / ${w?C.length:FR.deps.length}`:''}
  renderSocial();
 }
 $('uW').onclick=()=>{S.uni='w';save();renderHome()};$('uF').onclick=()=>{S.uni='f';save();renderHome()};
@@ -734,7 +835,7 @@ function openPick(m){MODE=m;const M=MODES[m];$('pickT').innerHTML=`<span class="
 $('pickX').onclick=()=>$('pick').classList.add('hide');
 $('pick').addEventListener('click',e=>{if(e.target.id==='pick')$('pick').classList.add('hide');const b=e.target.closest('[data-k]');if(!b)return;$('pick').classList.add('hide');const k=b.dataset.k;if(k==='learn')startLearn(MODE);else startGame(MODE,k==='chrono')});
 
-function show(id){['home','game','learn','end'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('top').classList.toggle('hide',id!=='home');window.scrollTo(0,0);GG&&GG.stop();LN&&LN.gl&&LN.gl.stop&&LN.gl.stop();if(id==='home'){renderHome();HG&&HG.idle()}else HG&&HG.stop()}
+function show(id){['home','game','learn','end','explore'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('top').classList.toggle('hide',id!=='home');window.scrollTo(0,0);GG&&GG.stop();LN&&LN.gl&&LN.gl.stop&&LN.gl.stop();if(id==='home'){renderHome();HG&&HG.idle()}else HG&&HG.stop()}
 
 /* ---------- partie ---------- */
 let G=null,GG=null,HG=null,FM=null;
@@ -751,7 +852,7 @@ function startGame(m,chrono,opt){
  next();
 }
 function showVis(Q){
- const v=Q.vis,gs=$('gglobe'),fm=$('fmap'),vs=$('vis'),cc=$('capc');
+ const v=Q.vis,gs=$('gglobe'),fm=$('fmap'),vs=$('vis'),cc=$('capc');$('gzc').classList.toggle('hide',v.t!=='globe'&&v.t!=='fr');
  gs.classList.toggle('hide',v.t!=='globe');fm.classList.toggle('hide',v.t!=='fr');cc.classList.add('hide');vs.innerHTML='';
  if(v.t==='globe')globeFor(GG,v);
  else if(v.t==='fr'){FM.show(v);const cap=v.cap||v.word;if(cap){$('capT').textContent=cap;cc.classList.remove('hide')}}
@@ -791,15 +892,22 @@ function answer(ok,b,typed){
  G.res.push(ok);G.done++;save();
  if(Q.after){if(Q.vis.t!=='fr'){$('vis').innerHTML='';$('gglobe').classList.add('hide');$('fmap').classList.remove('hide');$('capc').classList.add('hide')}FM.show(Q.after)}
  if(Q.vis.t==='fr'&&Q.vis.hideUntil)FM.show({dep:Q.vis.dep});
- const A=Q.ansLabel||Q.ans;
+ const A=Q.ansLabel||Q.ans;let pick='';
+ if(!ok&&b){const k=(Q.shown||Q.ch)[+b.dataset.i].k;let f=null;
+  if(Q.m==='pays'){const c=C.find(x=>x.n===k);f=c&&FEAT[c.num];if(f)GG.mark2(f)}
+  else if(Q.vis.t==='fr'&&Q.m==='fr-dep'&&!Q.vis.hideUntil){const d=FR.deps.find(x=>x.n===k);f=d&&FRD[d.c];if(f)FM.mark2(f)}
+  else if(Q.vis.t==='fr'&&Q.m==='fr-reg'&&Q.ans===Q.x.n){const r=FR.regions.find(x=>x.n===k);f=r&&FRG[r.c];if(f)FM.mark2(f)}
+  if(f)pick=` Ton choix, ${k}, est en gris.`}
  $('fb').className=ok?'ok':'bad';
  $('fbT').textContent=ok?(typed&&norm(typed)!==norm(A)?`Accepté : ${A}`:['Exact !','Bien vu !','Parfait !','Bonne escale !','Cap tenu !'][Math.random()*5|0]):`Raté : c'était ${A}`;
- $('fbP').textContent=Q.fact;$('fb').classList.remove('hide');
+ $('fbP').textContent=Q.fact+(pick&&!/[.!?]$/.test(Q.fact)?'.':'')+pick;$('fb').classList.remove('hide');
  $('combo').textContent=G.combo>=2?'×'+G.combo:'';$('pf').style.width=(G.chrono?0:Math.min(1,G.done/G.total)*100)+'%';
  if(ok){clearTimeout(G.to);G.to=setTimeout(()=>{if(!$('game').classList.contains('hide')&&G.lock)next()},G.chrono?700:1700)}
  $('next').focus({preventScroll:true});
 }
 $('next').onclick=()=>{clearTimeout(G.to);next()};
+$('sayB').onclick=()=>{const Q=G.cur;say(Q.ansLabel||Q.ans)};
+$('gzc').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const f=b.dataset.z==='in'?1.5:1/1.5;if(!$('gglobe').classList.contains('hide'))GG.zoomBy(f);else FM.zoomBy(f)});
 $('quit').onclick=()=>{clearInterval(G&&G.iv);clearTimeout(G&&G.to);show('home')};
 function promotion(){
  if(!S.auto||G.seed||G.chrono||!MODES[G.m])return '';
@@ -1007,6 +1115,9 @@ const BADGES=[
  ['b16','Promu','Gagner un rang grâce au cap automatique',()=>S.cnt.promo>=1,'#2b6fd6'],
  ['b17','Géographe d\'exception','Atteindre le rang ultime dans un mode',()=>Object.values(S.rk).some(r=>r>=3),'#ff6447'],
  ['b18','Préfet','Les 101 préfectures maîtrisées',()=>FR&&FR.deps.every(d=>((S.box['fr-pref']||{})[d.id]||{}).b>=3),'#c0392b'],
+ ['b19','Curieux','Découvrir 30 pays en exploration libre',()=>Object.keys((S.seen||{}).w||{}).length>=30,'#0d7a83'],
+ ['b20','Globe-trotter','Découvrir 100 pays',()=>Object.keys((S.seen||{}).w||{}).length>=100,'#2b6fd6'],
+ ['b21','Arpenteur','Découvrir 50 départements',()=>Object.keys((S.seen||{}).f||{}).length>=50,'#e0a21a'],
  ['b14','Encyclopédiste','100 notions maîtrisées',()=>Object.values(S.box).reduce((a,o)=>a+Object.values(o).filter(v=>v.b>=3).length,0)>=100,'#13292d']
 ];
 const medal=c=>`<svg viewBox="0 0 40 40"><path d="M12 2h6l3 9-6 2zM28 2h-6l-3 9 6 2z" fill="${c}" opacity=".7"/><circle cx="20" cy="25" r="12" fill="${c}"/><path d="M20 18l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#fff"/></svg>`;
@@ -1040,6 +1151,126 @@ function handleHash(){
 }
 addEventListener('hashchange',()=>{if(flagsReady())handleHash()});
 
+
+/* ---------- découverte libre ---------- */
+const WPEAKS=[
+ ['Everest',[86.925,27.988],'8 849 m','Népal, Chine',"Plus haut sommet du monde, dans l'Himalaya."],
+ ['K2',[76.513,35.881],'8 611 m','Pakistan, Chine',"Deuxième sommet du monde, réputé plus difficile à gravir que l'Everest."],
+ ['Aconcagua',[-70.011,-32.653],'6 961 m','Argentine',"Plus haut sommet des Amériques et de l'hémisphère sud, dans les Andes."],
+ ['Chimborazo',[-78.817,-1.469],'6 263 m','Équateur',"Grâce au renflement de la Terre à l'équateur, son sommet est le point le plus éloigné du centre de la planète."],
+ ['Denali',[-151.007,63.069],'6 190 m','États-Unis',"Plus haut sommet d'Amérique du Nord, en Alaska."],
+ ['Mont Logan',[-140.405,60.567],'5 959 m','Canada',"Plus haut sommet du Canada."],
+ ['Kilimandjaro',[37.355,-3.068],'5 895 m','Tanzanie',"Plus haut sommet d'Afrique, un volcan isolé coiffé de glaciers."],
+ ['Elbrouz',[42.439,43.349],'5 642 m','Russie',"Plus haut sommet du Caucase, souvent présenté comme le toit de l'Europe."],
+ ['Damavand',[52.109,35.955],'5 610 m','Iran',"Volcan, plus haut sommet d'Iran."],
+ ['Mont Kenya',[37.308,-0.152],'5 199 m','Kenya',"Deuxième sommet d'Afrique, à cheval sur l'équateur."],
+ ['Ararat',[44.298,39.702],'5 137 m','Turquie',"Volcan, plus haut sommet de Turquie, visible depuis Erevan en Arménie."],
+ ['Mont Vinson',[-85.617,-78.525],'4 892 m','Antarctique',"Plus haut sommet de l'Antarctique."],
+ ['Puncak Jaya',[137.158,-4.078],'4 884 m','Indonésie',"Plus haut sommet d'Océanie, en Nouvelle-Guinée."],
+ ['Mont Blanc',[6.865,45.833],'environ 4 806 m','France, Italie',"Plus haut sommet des Alpes ; sa hauteur varie de quelques mètres avec la neige."],
+ ['Cervin',[7.658,45.976],'4 478 m','Suisse, Italie',"Pyramide rocheuse parmi les plus célèbres des Alpes."],
+ ['Mauna Kea',[-155.468,19.821],'4 207 m','États-Unis',"Volcan d'Hawaï : mesuré depuis sa base sous l'océan, il dépasse 10 000 m."],
+ ['Toubkal',[-7.915,31.06],'4 167 m','Maroc',"Plus haut sommet d'Afrique du Nord, dans le Haut Atlas."],
+ ['Mont Fuji',[138.727,35.361],'3 776 m','Japon',"Volcan au cône presque parfait, symbole du Japon."],
+ ['Aoraki',[170.142,-43.595],'3 724 m','Nouvelle-Zélande',"Aussi appelé mont Cook, plus haut sommet de Nouvelle-Zélande."],
+ ['Etna',[14.995,37.751],'plus de 3 300 m','Italie',"Plus haut volcan actif d'Europe, en Sicile ; son altitude change au fil des éruptions."],
+ ['Mont Olympe',[22.358,40.086],'2 918 m','Grèce',"Plus haut sommet de Grèce, demeure des dieux dans la mythologie."],
+ ['Kosciuszko',[148.263,-36.456],'2 228 m','Australie',"Plus haut sommet de l'Australie continentale."]
+].map(([n,p,alt,cs,f])=>({id:n,n,p,alt,cs,f}));
+const TERR={'010':['Antarctique','Continent de glace, sans pays ni capitale, régi par le traité sur l\'Antarctique.'],'304':['Groenland','Plus grande île du monde, territoire autonome rattaché au Danemark.'],'732':['Sahara occidental','Territoire au statut contesté, revendiqué par le Maroc et par le Front Polisario.'],'540':['Nouvelle-Calédonie','Collectivité française du Pacifique sud ; chef-lieu Nouméa.'],'630':['Porto Rico','Territoire associé aux États-Unis, dans les Caraïbes.'],'238':['Îles Malouines','Territoire britannique revendiqué par l\'Argentine.'],'260':['Terres australes françaises','Îles françaises du sud de l\'océan Indien.'],'x-N. Cyprus':['Nord de Chypre','Partie nord de l\'île de Chypre, reconnue seulement par la Turquie.'],'x-Somaliland':['Somaliland','Région du nord de la Somalie qui se proclame indépendante, sans reconnaissance internationale.']};
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const WIKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 14h8M8 17h6"/></svg>';
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('La lecture à voix haute n\'est pas disponible ici')}}
+const wiki=q=>`https://fr.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}`;
+let NBW={},NBF={};
+let EX={u:'w',gl:null,fm:null,sayT:''};
+S.seen=S.seen||{w:{},f:{}};S.exL=S.exL||{w:{rivers:1,peaks:1,seas:0},f:{cities:1,rivers:1,mount:0,coast:0}};
+const LAYN={w:[['rivers','Fleuves'],['seas','Mers'],['peaks','Grands sommets']],f:[['cities','Villes'],['rivers','Cours d\'eau'],['mount','Montagnes et sites'],['coast','Côtes, îles et lacs']]};
+function openExplore(u){
+ EX.u=u||S.uni;show('explore');
+ if(!EX.gl){EX.gl=Globe($('exGl'),420,{interactive:1,onPick:pickW});EX.gl.setWorld()}
+ if(!EX.fm){EX.fm=FMap($('exFr'),440,400,{onPick:pickF})}
+ exRender();
+}
+function exRender(){
+ const w=EX.u==='w';
+ $('exW').setAttribute('aria-pressed',w);$('exF').setAttribute('aria-pressed',!w);
+ $('exGl').classList.toggle('hide',!w);$('exFr').classList.toggle('hide',w);
+ $('exHint').textContent=w?'Fais glisser pour tourner, pince pour zoomer, touche un pays':'Pince pour zoomer, touche un département ou un repère';
+ const L=S.exL[EX.u];
+ $('exLay').innerHTML=LAYN[EX.u].map(([k,n])=>`<button class="opt" data-l="${k}" aria-pressed="${!!L[k]}">${n}</button>`).join('');
+ (w?EX.gl:EX.fm).layers(L);
+ const n=Object.keys(S.seen[EX.u]).length,tot=w?C.length:FR.deps.length;
+ $('exCard').innerHTML=`<h3 style="font-size:22px">${w?'Touche un pays':'Touche un département'}</h3><p>${w?'Sa fiche s\'affiche ici : drapeau, capitale, voisins, fleuves, sommets et mers proches.':'Sa fiche s\'affiche ici : numéro, préfecture, sous-préfectures, région, villes, rivières et voisins.'} Active les couches au-dessus de la carte pour faire apparaître d'autres repères.</p><p class="sub">${w?'Pays découverts':'Départements découverts'} : ${n} / ${tot}</p>`;
+}
+$('exW').onclick=()=>{EX.u='w';exRender()};$('exF').onclick=()=>{EX.u='f';exRender()};
+$('exLay').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const L=S.exL[EX.u];L[b.dataset.l]=L[b.dataset.l]?0:1;save();b.setAttribute('aria-pressed',!!L[b.dataset.l]);(EX.u==='w'?EX.gl:EX.fm).layers(L)});
+$('zIn').onclick=()=>(EX.u==='w'?EX.gl:EX.fm).zoomBy(1.5);
+$('zOut').onclick=()=>(EX.u==='w'?EX.gl:EX.fm).zoomBy(1/1.5);
+$('zRe').onclick=()=>{(EX.u==='w'?EX.gl:EX.fm).reset();if(EX.u==='f')EX.fm.select(null)};
+$('exQuit').onclick=()=>show('home');
+$('exBtn').onclick=()=>{if(!ready())return toast('Chargement des cartes, encore un instant…');openExplore(S.uni)};
+const chips=(arr,attr)=>arr.length?arr.map(([k,v])=>`<button class="chipl" ${attr}="${esc(k)}">${esc(v)}</button>`).join(''):'—';
+const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+function card(head,dl,txt,sayT,wq,extra){
+ EX.sayT=sayT;$('exHint').classList.add('hide');
+ $('exCard').innerHTML=`<div class="hd">${head}</div>${dl?`<dl>${dl}</dl>`:''}${txt?`<p>${esc(txt)}</p>`:''}<div class="exa"><button id="exSay">${SPK}Écouter</button><a href="${wiki(wq)}" target="_blank" rel="noopener">${WIKI}Wikipédia</a>${extra||''}</div>`;
+ $('exCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+$('exCard').addEventListener('click',e=>{
+ if(e.target.closest('#exSay'))return say(EX.sayT);
+ const nb=e.target.closest('[data-nb]');if(nb){const f=FEAT[nb.dataset.nb];if(f)pickW({kind:'country',f})}
+ const nd=e.target.closest('[data-nd]');if(nd){const f=FRD[nd.dataset.nd];if(f){pickF({kind:'dep',f});EX.fm.go({f,ctx:.5})}}
+ const pl=e.target.closest('[data-play]');if(pl){const [m,ct]=pl.dataset.play.split('|');if(ct){S.cont=[ct];S.uni='w';save()}startGame(m,false)}
+});
+function seen(u,k){if(!S.seen[u][k]){S.seen[u][k]=1;save();checkBadges()}}
+function countryCard(f){
+ const c=C.find(x=>x.num===f.id);
+ const bp=bigPoly(f),cen=d3.geoCentroid(bp),ang=Math.sqrt(d3.geoArea(bp)/Math.PI)*180/Math.PI;
+ EX.gl.go({f,center:cen,r:Math.max(12,Math.min(70,ang*3.4))});
+ if(!c){const t=TERR[f.id]||[f.properties.name,''];return card(`<div><h3>${esc(t[0])}</h3><div class="sub">Territoire</div></div>`,'',t[1],t[0],t[0])}
+ seen('w',c.c);
+ const nbs=(NBW[f.id]||[]).map(id=>C.find(x=>x.num===id)).filter(Boolean).map(x=>[x.num,x.n]);
+ const riv=RIVERS.filter(r=>r.cs.split(', ').includes(c.n)).map(r=>r.n);
+ const pk=WPEAKS.filter(p=>p.cs.split(', ').includes(c.n)).map(p=>`${p.n} (${p.alt})`);
+ const seas=SEAS.filter(s=>d3.geoDistance(s.p,cen)*180/Math.PI<ang+9).map(s=>s.n);
+ card(`${flagHTML(c.c)}<div><h3>${esc(c.n)}</h3><div class="sub">${CONT[c.ct]}</div></div>`,
+  row('Capitale',esc(c.cap)+(c.note?`<br><small style="color:var(--mute);font-weight:600">${esc(c.note)}</small>`:''))+row('Voisins',nbs.length?chips(nbs,'data-nb'):'Aucun voisin terrestre')+row('Fleuves',riv.map(esc).join(', '))+row('Sommets',pk.map(esc).join(', '))+row('Mers proches',seas.slice(0,5).map(esc).join(', ')),
+  '',`${c.n}. Capitale : ${c.cap}.`,c.n,`<button data-play="pays|${c.ct}">Jouer : pays d'${c.ct==='EU'?'Europe':c.ct==='AS'?'Asie':c.ct==='AF'?'Afrique':c.ct==='OC'?'Océanie':'Amérique'}</button>`);
+}
+function pickW(o){
+ if(!o)return;
+ if(o.kind==='country')return countryCard(o.f);
+ if(o.kind==='fleuve'){const r=o.it;globeFor(EX.gl,{line:r.line});return card(`<div><h3>${esc(r.n)}</h3><div class="sub">Fleuve · ${nf(r.len)} km</div></div>`,row('Se jette dans',esc(r.mouth))+row('Pays traversés',esc(r.cs)),r.f,r.n,r.n+' fleuve')}
+ if(o.kind==='peak'){const p=o.it;EX.gl.go({pt:p.p,center:p.p,r:14});return card(`<div><h3>${esc(p.n)}</h3><div class="sub">Sommet · ${esc(p.alt)}</div></div>`,row('Pays',esc(p.cs)),p.f,p.n,p.n)}
+ let s=o.kind==='mer'?o.it:null;
+ if(!s&&o.p){let bd=14;for(const x of SEAS){const d=d3.geoDistance(x.p,o.p)*180/Math.PI;if(d<bd){bd=d;s=x}}}
+ if(s){EX.gl.go({pt:s.p,center:s.p,r:24});return card(`<div><h3>${esc(s.n)}</h3><div class="sub">${s.o==='—'?'Mer fermée':'Océan '+esc(s.o)}</div></div>`,'',s.f,s.n,s.n)}
+ if(o.p){let oc=null,bd=1e9;for(const x of OCEANS)for(const p of x.pts){const d=d3.geoDistance(p,o.p);if(d<bd){bd=d;oc=x}}
+  if(oc){EX.gl.go({pt:o.p,center:o.p,r:60});return card(`<div><h3>${esc(oc.n[0].toUpperCase()+oc.n.slice(1))}</h3><div class="sub">Océan</div></div>`,'',oc.f,oc.n,oc.n)}}
+}
+function pickF(o){
+ if(!o)return;
+ if(o.kind==='dep'){const d=FR.deps.find(x=>x.c===o.f.id);if(!d)return;seen('f',d.c);EX.fm.select(o.f,d.pp);
+  const reg=FR.regions.find(r=>r.c===d.r);
+  const sp=FR.sp.filter(x=>x.d===d.c).map(x=>x.n);
+  const vil=FR.cities.filter(x=>x.d===d.c).slice(0,5).map(x=>`${x.n} (${nf(x.pop)} hab.)`);
+  const inF=p=>d3.geoContains(o.f,p);
+  const riv=FR.rivers.filter(r=>r.line.some(inF)).map(r=>r.n);
+  const mt=FR.mount.concat(FR.coast).filter(x=>inF(x.p)).map(x=>x.n);
+  const nbs=(NBF[d.c]||[]).map(c=>FR.deps.find(x=>x.c===c)).filter(Boolean).map(x=>[x.c,`${x.c} ${x.n}`]);
+  return card(`<div class="num">${esc(d.c)}</div><div><h3>${esc(d.n)}</h3><div class="sub">${esc(d.rn)}</div></div>`,
+   row('Préfecture',esc(d.pref))+row('Sous-préfectures',sp.length?sp.map(esc).join(', '):'Aucune')+row('Région',esc(d.rn)+(reg?` (chef-lieu : ${esc(reg.cl)})`:''))+row('Grandes villes',vil.map(esc).join(', '))+row('Cours d\'eau',riv.map(esc).join(', '))+row('Reliefs et sites',mt.map(esc).join(', '))+row('Voisins',nbs.length?chips(nbs,'data-nd'):'Aucun (île ou outre-mer)'),
+   '',`${d.n}, numéro ${d.c}. Préfecture : ${d.pref}.`,d.n+' (département)',`<button data-play="fr-dep|">Jouer : départements</button>`)}
+ const it=o.it;
+ if(o.kind==='ville'){EX.fm.go({pt:it.p,keep:1});return card(`<div><h3>${esc(it.n)}</h3><div class="sub">Ville · ${nf(it.pop)} habitants</div></div>`,row('Département',`${esc(it.dn)} (${esc(it.d)})`),'',it.n,it.n.replace(/ \(.*\)/,''))}
+ if(o.kind==='eau'){EX.fm.go({line:it.line,keep:1});return card(`<div><h3>${esc(it.n)}</h3><div class="sub">${it.t==='fleuve'?'Fleuve':'Rivière'} · ${nf(it.len)} km</div></div>`,row('Se jette dans',esc(it.mouth)),it.f,it.n,it.n+(it.t==='fleuve'?' fleuve':' rivière'))}
+ EX.fm.go({pt:it.p,keep:1,zone:it.t==='massif'});
+ const kind={massif:'Massif',sommet:'Sommet',site:'Site naturel',mer:'Mer',lac:'Lac',côte:'Littoral',île:'Île'}[it.t]||'Lieu';
+ return card(`<div><h3>${esc(it.n)}</h3><div class="sub">${kind}</div></div>`,'',it.f,it.n,it.n);
+}
+
+$('onb').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;S.onb=1;save();$('onb').classList.add('hide');if(b.dataset.o==='ex')openExplore('w');else if(b.dataset.o==='play')startGame('pays',false)});
 /* ---------- démarrage ---------- */
 renderHome();
 async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body.getReader();let n=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('load').textContent=`Chargement ${label}… ${(n/1024|0)} Ko`}const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))}
@@ -1047,19 +1278,21 @@ async function getJSON(u,label){const r=await fetch(u);if(!r.ok)throw new Error(
  try{
   C=await getJSON('countries.json','des pays');C.forEach(c=>c.tier=ctier(c.c));
   const w=await getJSON('world.json','du globe');
+  const ids=w.objects.countries.geometries.map(g=>g.id==null?'x-'+g.properties.name:g.id);topojson.neighbors(w.objects.countries.geometries).forEach((n,i)=>NBW[ids[i]]=n.map(j=>ids[j]));
   const fc=topojson.feature(w,w.objects.countries);WORLD=fc;for(const f of fc.features){if(f.id==null)f.id='x-'+f.properties.name;FEAT[f.id]=f}
   HG=Globe($('hglobe'),300);HG.setWorld();HG.idle();
-  GG=Globe($('gglobe'),380);GG.setWorld();
+  GG=Globe($('gglobe'),380,{interactive:1});GG.setWorld();
   FR=await getJSON('france.json','de la France');
   FRT=await getJSON('france-map.json','de la carte de France');
   const fd=topojson.feature(FRT,FRT.objects.deps);for(const f of fd.features){f.id=f.properties.code;FRD[f.id]=f}
   for(const r of FR.regions)FRG[r.c]=topojson.merge(FRT,FRT.objects.deps.geometries.filter(g=>g.properties.reg===r.c));
   for(const r of FR.regions){FRG[r.c]={type:'Feature',id:(FR.deps.find(d=>d.r===r.c&&d.c.length===3)||{}).c||'',geometry:FRG[r.c]}}
+  {const gs=FRT.objects.deps.geometries;topojson.neighbors(gs).forEach((n,i)=>NBF[gs[i].properties.code]=n.map(j=>gs[j].properties.code))}
   FRMESH=topojson.mesh(FRT,FRT.objects.deps,(a,b)=>a!==b&&a.properties.reg!==b.properties.reg);
   FM=FMap($('fmap'),440,400);
   renderHome();
   FL=await getJSON('flags.json','des drapeaux');
-  $('load').remove();renderHome();handleHash();
+  $('load').remove();renderHome();if(!S.onb&&!location.hash)$('onb').classList.remove('hide');handleHash();
  }catch(e){console.error(e);$('load').textContent='Impossible de charger les données. Recharge la page.'}
 })();
 }
